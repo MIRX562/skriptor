@@ -39,25 +39,18 @@ import { toast } from "sonner";
 import { type Dictionary } from "@/i18n/dictionaries";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { X } from "lucide-react";
+import type { TranscriptionMode } from "@/lib/transcription-mode";
 
 interface TranscriptionListProps {
   dict: Dictionary;
 }
 
 type TranscriptionStatus = "queued" | "processing" | "completed" | "failed";
-type TranscriptionMode = "fast" | "turbo" | "super";
-
 function mapStatus(
   status: TranscriptionStatus
 ): "completed" | "in_progress" | "failed" | "queued" {
   if (status === "processing" || status === "queued") return "in_progress";
   return status;
-}
-
-function mapMode(model: "small" | "turbo" | "large"): TranscriptionMode {
-  if (model === "small") return "fast";
-  if (model === "large") return "super";
-  return "turbo";
 }
 
 function formatDuration(metadata: Record<string, unknown> | null, status: string): string {
@@ -94,7 +87,7 @@ function TranscriptionListItemRow({
   dict: Dictionary;
 }) {
   const displayTitle = formatTitle(item.metadata, item.title);
-  const displayMode = mapMode(item.model);
+  const displayMode = item.mode;
 
   // Hook up to live progress if it's currently processing
   const liveProgress = useTranscriptionProgress(item.id, item.status);
@@ -146,13 +139,13 @@ function TranscriptionListItemRow({
           variant={
             displayMode === "fast"
               ? "outline"
-              : displayMode === "turbo"
+              : displayMode === "balanced"
                 ? "secondary"
                 : "default"
           }
           className="text-xs font-normal capitalize"
         >
-          {dict.transcribe.form.speed[displayMode]?.label || displayMode}
+          {dict.transcribe.form.mode[displayMode]?.label || displayMode}
         </Badge>
 
         <Badge

@@ -568,7 +568,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 dict={dict}
                 currentSettings={{
                   language: transcriptionData?.language || "en",
-                  model: transcriptionData?.model || "turbo",
+                  mode: transcriptionData?.mode || "balanced",
                   isSpeakerDiarized:
                     transcriptionData?.isSpeakerDiarized || false,
                   numberOfSpeaker: transcriptionData?.numberOfSpeaker || 1,

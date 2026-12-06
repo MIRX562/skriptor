@@ -1,6 +1,9 @@
 import { initiateJob } from "@/features/transcibe-upload/server/initiate-job";
 import { NextRequest, NextResponse } from "next/server";
-import { transcriptionUploadSchema } from "@/features/transcibe-upload/schema/transcription-upload-schema";
+import {
+  transcriptionUploadOptionsSchema,
+  transcriptionUploadSchema,
+} from "@/features/transcibe-upload/schema/transcription-upload-schema";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +12,7 @@ export async function POST(req: NextRequest) {
     const storageKey = formData.get("storageKey");
     const title = formData.get("title");
     const language = formData.get("language");
-    const model = formData.get("model");
+    const mode = formData.get("mode");
     const isSpeakerDiarized = formData.get("isSpeakerDiarized");
     const numberOfSpeaker = formData.get("numberOfSpeaker");
 
@@ -19,7 +22,7 @@ export async function POST(req: NextRequest) {
         file,
         title,
         language,
-        model,
+        mode,
         isSpeakerDiarized: isSpeakerDiarized === "true",
         numberOfSpeaker: Number(numberOfSpeaker),
       });
@@ -37,15 +40,31 @@ export async function POST(req: NextRequest) {
       });
     } else if (storageKey) {
       // Fallback for storageKey (presigned upload)
+      const parsed = transcriptionUploadOptionsSchema.safeParse({
+        title,
+        language,
+        mode,
+        isSpeakerDiarized: isSpeakerDiarized === "true",
+        numberOfSpeaker: Number(numberOfSpeaker),
+      });
+
+      if (!parsed.success || typeof storageKey !== "string" || !storageKey) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: parsed.success
+              ? "A storage key is required."
+              : parsed.error.flatten(),
+          },
+          { status: 400 },
+        );
+      }
+
       const fileSize = formData.get("fileSize");
       const fileType = formData.get("fileType");
       await initiateJob({
-        title: title as string,
-        language: language as string,
-        model: model as string,
-        isSpeakerDiarized: isSpeakerDiarized === "true",
-        numberOfSpeaker: Number(numberOfSpeaker),
-        storageKey: storageKey as string,
+        ...parsed.data,
+        storageKey,
         fileSize: Number(fileSize) || 0,
         fileType: (fileType as string) || "audio/mpeg",
       });

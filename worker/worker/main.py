@@ -5,6 +5,7 @@ from bullmq import Job, Worker
 
 from .callback import CallbackManager
 from .config import config
+from .modes import resolve_job_model
 from .progress import ProgressManager
 from .transcriber import Transcriber
 
@@ -29,7 +30,7 @@ async def process_job(job: Job, token: str):
         result = await asyncio.to_thread(
             transcriber.process,
             audio_url=data.get("audioUrl"),
-            model_size=data.get("model", "turbo"),
+            model_size=resolve_job_model(data),
             language=job_language or "default",
             is_diarized=data.get("isSpeakerDiarized", False),
             num_speakers=data.get("numberOfSpeaker"),

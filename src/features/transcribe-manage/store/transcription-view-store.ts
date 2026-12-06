@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { formatTime } from "@/lib/utils";
+import type { TranscriptionMode } from "@/lib/transcription-mode";
 import type { TranscriptionData, Speaker } from "../model/use-transcription";
 
 function escapeRegExp(value: string): string {
@@ -27,7 +28,7 @@ export interface TranscriptionMetadata {
   summary: string;
   status: "completed" | "in_progress" | "failed";
   progress: number;
-  mode: "fast" | "turbo" | "super";
+  mode: TranscriptionMode;
   isSpeakerDiarized: boolean;
 }
 
@@ -134,12 +135,7 @@ export const useTranscriptionStore = create<TranscriptionViewState>()(
               ? "in_progress"
               : (data.status as "completed" | "failed"),
           progress: 0,
-          mode:
-            data.model === "small"
-              ? "fast"
-              : data.model === "large"
-                ? "super"
-                : "turbo",
+          mode: data.mode,
           isSpeakerDiarized: data.isSpeakerDiarized ?? false,
         };
 

@@ -26,19 +26,19 @@
         "noFound": "No language found.",
         "description": "This is the language of the audio, keep as default for auto-detect."
       },
-      "speed": {
-        "label": "Transcription Speed",
-        "description": "Select transcription speed based on your needs",
+      "mode": {
+        "label": "Transcription Mode",
+        "description": "Choose the best balance of speed and accuracy for your needs",
         "fast": {
           "label": "Fast",
           "description": "Lower accuracy"
         },
-        "turbo": {
-          "label": "Turbo",
-          "description": "Balanced"
+        "balanced": {
+          "label": "Balanced",
+          "description": "A balance of accuracy and speed"
         },
-        "super": {
-          "label": "Super",
+        "accurate": {
+          "label": "Accurate",
           "description": "Highest accuracy"
         }
       },
@@ -460,8 +460,8 @@
       "message": "Processing audio...",
       "title": "Processing transcription",
       "fast": "Fast processing - lower accuracy but quicker results",
-      "turbo": "Turbo processing - balanced accuracy and speed",
-      "super": "Super processing - highest accuracy with longer processing time",
+      "balanced": "Balanced processing - a balance of accuracy and speed",
+      "accurate": "Accurate processing - highest accuracy with longer processing time",
       "loadingAudio": "Loading audio...",
       "checkBack": "Please check back later.",
       "failed": "Transcription failed to process.",
@@ -508,10 +508,10 @@
     "in_progress": "In Progress",
     "error": "Error"
   },
-  "model": {
+  "mode": {
     "fast": "Fast",
-    "turbo": "Turbo",
-    "super": "Super"
+    "balanced": "Balanced",
+    "accurate": "Accurate"
   },
   "auth": {
     "signIn": {

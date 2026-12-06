@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import type { TranscriptionMode } from "@/lib/transcription-mode";
 
 export interface TranscriptionListItem {
   id: string;
   title: string;
   status: "queued" | "processing" | "completed" | "failed";
-  model: "small" | "turbo" | "large";
+  mode: TranscriptionMode;
   language: string;
   isSpeakerDiarized: boolean;
   numberOfSpeaker: number;

@@ -26,19 +26,19 @@
         "noFound": "Bahasa tidak ditemukan.",
         "description": "Ini adalah bahasa audio, biarkan default untuk deteksi otomatis."
       },
-      "speed": {
-        "label": "Kecepatan Transkripsi",
-        "description": "Pilih kecepatan transkripsi berdasarkan kebutuhan Anda",
+      "mode": {
+        "label": "Mode Transkripsi",
+        "description": "Pilih keseimbangan kecepatan dan akurasi yang sesuai kebutuhan Anda",
         "fast": {
           "label": "Cepat",
           "description": "Akurasi lebih rendah"
         },
-        "turbo": {
-          "label": "Turbo",
+        "balanced": {
+          "label": "Seimbang",
           "description": "Seimbang"
         },
-        "super": {
-          "label": "Super",
+        "accurate": {
+          "label": "Akurat",
           "description": "Akurasi tertinggi"
         }
       },
@@ -460,8 +460,8 @@
       "message": "Memproses audio...",
       "title": "Memproses transkripsi",
       "fast": "Pemrosesan cepat - akurasi lebih rendah tetapi hasil lebih cepat",
-      "turbo": "Pemrosesan Turbo - keseimbangan akurasi dan kecepatan",
-      "super": "Pemrosesan super - akurasi tertinggi dengan waktu pemrosesan lebih lama",
+      "balanced": "Pemrosesan seimbang - keseimbangan akurasi dan kecepatan",
+      "accurate": "Pemrosesan akurat - akurasi tertinggi dengan waktu pemrosesan lebih lama",
       "loadingAudio": "Memuat audio...",
       "checkBack": "Silakan periksa kembali nanti.",
       "failed": "Transkripsi gagal diproses.",
@@ -508,10 +508,10 @@
     "in_progress": "Sedang Berjalan",
     "error": "Kesalahan"
   },
-  "model": {
+  "mode": {
     "fast": "Cepat",
-    "turbo": "Turbo",
-    "super": "Super"
+    "balanced": "Seimbang",
+    "accurate": "Akurat"
   },
   "auth": {
     "signIn": {

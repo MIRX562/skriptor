@@ -21,9 +21,9 @@ export const transcriptionStatus = pgEnum("transcription_status", [
 ]);
 
 export const transcriptionMode = pgEnum("transcription_mode", [
-  "small",
-  "turbo",
-  "large",
+  "fast",
+  "balanced",
+  "accurate",
 ]);
 
 export const transcriptions = pgTable("transcriptions", {
@@ -39,7 +39,7 @@ export const transcriptions = pgTable("transcriptions", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   audioUrl: text("audio_url").notNull(),
   metadata: jsonb("metadata"),
-  model: transcriptionMode("model").notNull().default("turbo"),
+  mode: transcriptionMode("mode").notNull().default("balanced"),
   isSpeakerDiarized: boolean("speaker_identification_enabled")
     .default(false)
     .notNull(),

@@ -22,7 +22,7 @@ export default function HelpView() {
     {
       question: "How accurate is the transcription?",
       answer:
-        "Accuracy varies by audio quality and model size. 'Large' models provide the highest accuracy (95%+) for most clear recordings.",
+        "Accuracy varies by audio quality. The Accurate mode prioritizes transcription accuracy over processing speed.",
     },
   ];
 

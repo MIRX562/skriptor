@@ -54,7 +54,7 @@ export default function TranscriptionRecordForm({ dict }: TranscriptionRecordFor
     defaultValues: {
       title: "",
       language: "default",
-      model: "turbo",
+      mode: "balanced",
       isSpeakerDiarized: false,
       numberOfSpeaker: 1,
     },
@@ -70,7 +70,7 @@ export default function TranscriptionRecordForm({ dict }: TranscriptionRecordFor
     formData.append("file", file);
     formData.append("title", values.title);
     formData.append("language", values.language);
-    formData.append("model", values.model);
+    formData.append("mode", values.mode);
     formData.append("isSpeakerDiarized", values.isSpeakerDiarized.toString());
     formData.append("numberOfSpeaker", values.numberOfSpeaker.toString());
 
@@ -214,10 +214,10 @@ export default function TranscriptionRecordForm({ dict }: TranscriptionRecordFor
 
         <FormField
           control={form.control}
-          name="model"
+          name="mode"
           render={({ field }) => (
             <FormItem className="space-y-3">
-              <FormLabel>{dict.transcribe.form.speed.label}</FormLabel>
+              <FormLabel>{dict.transcribe.form.mode.label}</FormLabel>
               <FormControl>
                 <RadioGroup
                   value={field.value}
@@ -235,52 +235,52 @@ export default function TranscriptionRecordForm({ dict }: TranscriptionRecordFor
                       className="flex flex-col items-center justify-center h-full rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">🚀</span>
-                      <span className="font-medium">{dict.transcribe.form.speed.fast.label}</span>
+                      <span className="font-medium">                      {dict.transcribe.form.mode.fast.label}</span>
                       <span className="text-xs text-muted-foreground text-center">
-                        {dict.transcribe.form.speed.fast.description}
+                        {dict.transcribe.form.mode.fast.description}
                       </span>
                     </Label>
                   </div>
 
                   <div>
                     <RadioGroupItem
-                      value="turbo"
-                      id="turbo"
+                      value="balanced"
+                      id="balanced"
                       className="peer sr-only"
                     />
                     <Label
-                      htmlFor="turbo"
+                      htmlFor="balanced"
                       className="flex flex-col items-center justify-center h-full rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">⚖️</span>
-                      <span className="font-medium">{dict.transcribe.form.speed.turbo.label}</span>
+                      <span className="font-medium">{dict.transcribe.form.mode.balanced.label}</span>
                       <span className="text-xs text-muted-foreground">
-                        {dict.transcribe.form.speed.turbo.description}
+                        {dict.transcribe.form.mode.balanced.description}
                       </span>
                     </Label>
                   </div>
 
                   <div>
                     <RadioGroupItem
-                      value="large"
-                      id="large"
+                      value="accurate"
+                      id="accurate"
                       className="peer sr-only"
                     />
                     <Label
-                      htmlFor="large"
+                      htmlFor="accurate"
                       className="flex flex-col items-center justify-center h-full rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">✨</span>
-                      <span className="font-medium">{dict.transcribe.form.speed.super.label}</span>
+                      <span className="font-medium">{dict.transcribe.form.mode.accurate.label}</span>
                       <span className="text-xs text-muted-foreground text-center">
-                        {dict.transcribe.form.speed.super.description}
+                        {dict.transcribe.form.mode.accurate.description}
                       </span>
                     </Label>
                   </div>
                 </RadioGroup>
               </FormControl>
               <FormDescription>
-                {dict.transcribe.form.speed.description}
+                {dict.transcribe.form.mode.description}
               </FormDescription>
               <FormMessage />
             </FormItem>

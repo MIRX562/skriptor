@@ -54,10 +54,11 @@ import { cn } from "@/lib/utils";
 import { languages } from "../../transcibe-upload/const/supported-languages";
 import { useRetranscribe } from "../model/use-retranscribe";
 import { type Dictionary } from "@/i18n/dictionaries";
+import { transcriptionModeSchema, type TranscriptionMode } from "@/lib/transcription-mode";
 
 const retranscribeSchema = z.object({
   language: z.string().min(1),
-  model: z.enum(["small", "turbo", "large"]),
+  mode: transcriptionModeSchema,
   isSpeakerDiarized: z.boolean(),
   numberOfSpeaker: z.number().min(1).max(10),
 });
@@ -68,7 +69,7 @@ interface RetranscribeDialogProps {
   id: string;
   currentSettings: {
     language: string;
-    model?: string;
+    mode?: TranscriptionMode;
     isSpeakerDiarized: boolean;
     numberOfSpeaker: number;
   };
@@ -84,7 +85,7 @@ export function RetranscribeDialog({ id, currentSettings, dict, trigger }: Retra
     resolver: zodResolver(retranscribeSchema),
     defaultValues: {
       language: currentSettings.language || "en",
-      model: (currentSettings.model as "small" | "turbo" | "large") || "turbo",
+      mode: currentSettings.mode || "balanced",
       isSpeakerDiarized: currentSettings.isSpeakerDiarized || false,
       numberOfSpeaker: currentSettings.numberOfSpeaker || 1,
     },
@@ -197,32 +198,32 @@ export function RetranscribeDialog({ id, currentSettings, dict, trigger }: Retra
 
             <FormField
               control={form.control}
-              name="model"
+              name="mode"
               render={({ field }) => (
                 <FormItem className="space-y-3">
-                  <FormLabel>{dict.transcribe.form.speed.label}</FormLabel>
+                  <FormLabel>{dict.transcribe.form.mode.label}</FormLabel>
                   <FormControl>
                     <RadioGroup
                       value={field.value}
                       onValueChange={field.onChange}
                       className="grid grid-cols-3 gap-2"
                     >
-                      {["small", "turbo", "large"].map((m) => (
-                        <div key={m}>
+                      {(["fast", "balanced", "accurate"] as const).map((mode) => (
+                        <div key={mode}>
                           <RadioGroupItem
-                            value={m}
-                            id={`re-${m}`}
+                            value={mode}
+                            id={`re-${mode}`}
                             className="peer sr-only"
                           />
                           <Label
-                            htmlFor={`re-${m}`}
+                            htmlFor={`re-${mode}`}
                             className="flex flex-col items-center justify-center h-20 rounded-md border-2 border-muted bg-popover p-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 cursor-pointer"
                           >
                             <span className="text-xl mb-1">
-                              {m === "small" ? "🚀" : m === "turbo" ? "⚖️" : "✨"}
+                              {mode === "fast" ? "🚀" : mode === "balanced" ? "⚖️" : "✨"}
                             </span>
                             <span className="text-xs font-medium uppercase">
-                              {(dict.transcribe.form.speed as Record<string, { label?: string }>)[m === "small" ? "fast" : m === "turbo" ? "turbo" : "super"]?.label || m}
+                              {dict.transcribe.form.mode[mode].label}
                             </span>
                           </Label>
                         </div>

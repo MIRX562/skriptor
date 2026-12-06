@@ -1,12 +1,13 @@
 import { Queue } from "bullmq";
 import { redis } from "./redis";
+import type { TranscriptionMode } from "./transcription-mode";
 
 export interface TranscriptionJobPayload {
   transcriptionId: string;
   filename: string;
   audioUrl: string;
   language: string;
-  model: "small" | "turbo" | "large";
+  mode: TranscriptionMode;
   isSpeakerDiarized: boolean;
   numberOfSpeaker: number;
 }

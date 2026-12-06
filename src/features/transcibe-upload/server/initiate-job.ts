@@ -1,9 +1,3 @@
-// NOTE: This file is legacy dead code. The upload flow is handled entirely by
-// POST /api/transcribe-upload (src/app/api/transcribe-upload/route.ts).
-// The upload forms call that API route directly via fetch().
-// This file is kept for reference and may be deleted in a future cleanup pass.
-
-
 import { db } from "@/db";
 import { transcriptions } from "@/db/schema";
 import { auth } from "@/lib/auth";
@@ -12,11 +6,12 @@ import { randomUUID } from "crypto";
 import { z } from "zod";
 import { uploadAudio, getPresignedUrl } from "@/lib/storage";
 import { transcriptionQueue, TranscriptionJobPayload } from "@/lib/queue";
+import { transcriptionModeSchema } from "@/lib/transcription-mode";
 
 const initiateJobInputSchema = z.object({
   title: z.string(),
   language: z.string(),
-  model: z.enum(["small", "turbo", "large"]),
+  mode: transcriptionModeSchema,
   isSpeakerDiarized: z.boolean(),
   numberOfSpeaker: z.number().min(1).max(10),
   storageKey: z.string().optional(),
@@ -42,7 +37,7 @@ export async function initiateJob(input: unknown) {
   const {
     title,
     language,
-    model,
+    mode,
     isSpeakerDiarized,
     numberOfSpeaker,
     storageKey,
@@ -102,7 +97,7 @@ export async function initiateJob(input: unknown) {
         updatedAt: new Date(),
         audioUrl: filename,
         metadata,
-        model,
+        mode,
         isSpeakerDiarized: !!isSpeakerDiarized,
         numberOfSpeaker: numberOfSpeaker || 1,
       })
@@ -119,7 +114,7 @@ export async function initiateJob(input: unknown) {
     filename,
     audioUrl: presignedUrl,
     language: job[0].language,
-    model: job[0].model,
+    mode: job[0].mode,
     isSpeakerDiarized: !!job[0].isSpeakerDiarized,
     numberOfSpeaker: job[0].numberOfSpeaker,
   });

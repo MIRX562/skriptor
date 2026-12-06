@@ -85,7 +85,7 @@ export function LiteTranscriptionForm({
       formData.append("file", file);
       formData.append("title", DEFAULT_TRANSCRIPTION_TITLE);
       formData.append("language", "default");
-      formData.append("model", "turbo");
+      formData.append("mode", "balanced");
       formData.append("isSpeakerDiarized", "false");
       formData.append("numberOfSpeaker", "1");
 

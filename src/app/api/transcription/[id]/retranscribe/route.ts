@@ -7,10 +7,11 @@ import { and, eq } from "drizzle-orm";
 import { transcriptionQueue } from "@/lib/queue";
 import { getPresignedUrl } from "@/lib/storage";
 import { z } from "zod";
+import { transcriptionModeSchema } from "@/lib/transcription-mode";
 
 const retranscribeSchema = z.object({
   language: z.string().min(1),
-  model: z.enum(["small", "turbo", "large"]),
+  mode: transcriptionModeSchema,
   isSpeakerDiarized: z.boolean(),
   numberOfSpeaker: z.number().min(1).max(10),
 });
@@ -39,7 +40,7 @@ export async function POST(
       );
     }
 
-    const { language, model, isSpeakerDiarized, numberOfSpeaker } = parsed.data;
+    const { language, mode, isSpeakerDiarized, numberOfSpeaker } = parsed.data;
 
     // Verify ownership
     const record = await db.query.transcriptions.findFirst({
@@ -64,7 +65,7 @@ export async function POST(
       .update(transcriptions)
       .set({
         language,
-        model,
+        mode,
         isSpeakerDiarized,
         numberOfSpeaker,
         status: "queued",
@@ -85,7 +86,7 @@ export async function POST(
         filename: record.audioUrl,
         audioUrl,
         language,
-        model,
+        mode,
         isSpeakerDiarized,
         numberOfSpeaker,
       },

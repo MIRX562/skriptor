@@ -64,7 +64,7 @@ export async function POST(
         filename: record.audioUrl,
         audioUrl,
         language: record.language,
-        model: record.model,
+        mode: record.mode,
         isSpeakerDiarized: record.isSpeakerDiarized,
         numberOfSpeaker: record.numberOfSpeaker,
       },

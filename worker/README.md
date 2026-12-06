@@ -14,6 +14,10 @@ The standard worker used in the Skriptor application. It is slim, secure, and op
 - **Primary CMD**: `python3 -m worker.main`
 - **Use Case**: Production deployment, live transcription.
 
+The queue payload carries a transcription mode (`fast`, `balanced`, or `accurate`).
+The worker maps that mode to a Whisper model in `worker/modes.py`; legacy queued
+jobs containing a model name are accepted temporarily during rollout.
+
 ### 2. Benchmark Runner (`mirxtreme/skriptor-benchmark`)
 
 A benchmark image designed for RunPod or local performance testing. It includes benchmark scripts + analytics tools, while datasets are expected to be mounted at runtime (to keep image size smaller).

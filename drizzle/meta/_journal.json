@@ -29,6 +29,13 @@
       "when": 1778227984789,
       "tag": "0003_update_model_to_turbo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796583529569,
+      "tag": "0004_transcription_modes",
+      "breakpoints": true
     }
   ]
 }

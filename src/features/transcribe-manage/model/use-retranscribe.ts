@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { TranscriptionMode } from "@/lib/transcription-mode";
 
 interface RetranscribeOptions {
   language: string;
-  model: "small" | "turbo" | "large";
+  mode: TranscriptionMode;
   isSpeakerDiarized: boolean;
   numberOfSpeaker: number;
 }
