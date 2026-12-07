@@ -49,8 +49,17 @@ export async function GET() {
       const [inserted] = await db
         .insert(userSettings)
         .values(newSettings)
+        .onConflictDoNothing({ target: userSettings.userId })
         .returning();
-      settings = inserted;
+      settings =
+        inserted ??
+        (await db.query.userSettings.findFirst({
+          where: eq(userSettings.userId, session.user.id),
+        }));
+
+      if (!settings) {
+        throw new Error("Unable to initialize user settings");
+      }
     }
 
     return NextResponse.json({ success: true, data: settings });

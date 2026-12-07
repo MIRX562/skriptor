@@ -33,6 +33,7 @@ export function PacketEdge({
   });
 
   const color = (data?.color as string) || "#2dd4bf";
+  const isActive = Boolean(animated || data?.isActive);
 
   return (
     <>
@@ -41,8 +42,8 @@ export function PacketEdge({
         markerEnd={markerEnd} 
         style={{ 
           ...style, 
-          stroke: animated ? color : "rgba(255,255,255,0.1)",
-          strokeWidth: animated ? 2 : 1,
+          stroke: isActive ? color : "rgba(255,255,255,0.1)",
+          strokeWidth: isActive ? 2 : 1,
           transition: "stroke 0.3s, stroke-width 0.3s"
         }} 
       />
@@ -63,7 +64,7 @@ export function PacketEdge({
         </circle>
       )}
 
-      {data?.label && animated && (
+      {data?.label && isActive && (
         <EdgeLabelRenderer>
           <div
             style={{

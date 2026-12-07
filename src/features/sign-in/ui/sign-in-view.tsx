@@ -95,7 +95,11 @@ export default function SignInPage({ dict }: SignInPageProps) {
             </span>
           </div>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form
+              method="post"
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="space-y-4"
+            >
               <FormField
                 control={form.control}
                 name="email"
@@ -106,6 +110,7 @@ export default function SignInPage({ dict }: SignInPageProps) {
                       <Input
                         placeholder={dict.auth.signIn.email.placeholder}
                         type="email"
+                        autoComplete="username"
                         {...field}
                       />
                     </FormControl>
@@ -126,6 +131,7 @@ export default function SignInPage({ dict }: SignInPageProps) {
                     <FormControl>
                       <PasswordInput
                         placeholder={dict.auth.signIn.password.placeholder}
+                        autoComplete="current-password"
                         {...field}
                       />
                     </FormControl>
@@ -156,9 +162,10 @@ export default function SignInPage({ dict }: SignInPageProps) {
             </Link>
           </div>
           <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_a]:hover:text-primary  ">
-            {dict.auth.signIn.tosPrefix} <a href="#">{dict.auth.signIn.tos}</a>{" "}
+            {dict.auth.signIn.tosPrefix}{" "}
+            <Link href="/tos">{dict.auth.signIn.tos}</Link>{" "}
             {dict.auth.signIn.and}{" "}
-            <a href="#">{dict.auth.signIn.privacyPolicy}</a>.
+            <Link href="/privacy">{dict.auth.signIn.privacyPolicy}</Link>.
           </div>
         </CardContent>
       </Card>

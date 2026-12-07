@@ -1,96 +1,114 @@
-import { Node, Edge } from "@xyflow/react";
-import { Globe, Database, HardDrive, Zap, Cpu, Workflow } from "lucide-react";
-
-export const NODE_TYPES = {
-  custom: "custom",
-  group: "group",
-};
-
-export const EDGE_TYPES = {
-  packet: "packet",
-};
+import type { Edge, Node } from "@xyflow/react";
+import {
+  Cpu,
+  Database,
+  Globe,
+  HardDrive,
+  Zap,
+} from "lucide-react";
 
 export const INITIAL_NODES: Node[] = [
   {
+    id: "n-browser",
+    type: "custom",
+    position: { x: 40, y: 250 },
+    data: {
+      label: "Browser",
+      icon: Globe,
+      type: "client",
+      description: "Upload + transcript review",
+    },
+  },
+  {
     id: "n-web",
     type: "custom",
-    position: { x: 600, y: 260 },
+    position: { x: 390, y: 250 },
     data: {
-      label: "Web Server",
+      label: "Next.js Web",
       icon: Globe,
       type: "server",
-      description: "Next.js API + UI",
+      description: "UI, API, auth + callbacks",
     },
   },
   {
     id: "n-postgres",
     type: "custom",
-    position: { x: 950, y: 110 },
+    position: { x: 790, y: 55 },
     data: {
       label: "PostgreSQL",
       icon: Database,
       type: "db",
-      description: "users, transcriptions, segments",
+      description: "accounts, jobs + transcript segments",
     },
   },
   {
     id: "n-redis",
     type: "custom",
-    position: { x: 950, y: 260 },
+    position: { x: 790, y: 250 },
     data: {
-      label: "Redis",
+      label: "Redis / BullMQ",
       icon: Zap,
       type: "queue",
-      description: "BullMQ queue + Pub/Sub progress",
+      description: "job queue + progress events",
     },
   },
   {
-    id: "n-minio",
+    id: "n-storage",
     type: "custom",
-    position: { x: 950, y: 410 },
+    position: { x: 790, y: 445 },
     data: {
-      label: "MinIO",
+      label: "S3-compatible storage",
       icon: HardDrive,
       type: "storage",
-      description: "S3-compatible audio objects",
+      description: "uploaded audio objects",
     },
   },
   {
     id: "n-worker",
     type: "custom",
-    position: { x: 300, y: 260 },
+    position: { x: 1190, y: 250 },
     data: {
-      label: "Worker",
+      label: "Python Worker",
       icon: Cpu,
       type: "worker",
-      description: "Python WhisperX processor",
+      description: "WhisperX + mode mapping",
     },
   },
 ];
 
 export const ALL_EDGES: Edge[] = [
   {
-    id: "s-1",
-    source: "n-web",
-    target: "n-minio",
-    sourceHandle: "bottom-out",
-    targetHandle: "top-in",
+    id: "s-browser-web",
+    source: "n-browser",
+    target: "n-web",
+    sourceHandle: "right-out",
+    targetHandle: "left-in",
     type: "packet",
-    label: "Presigned upload / audio read",
+    label: "Create transcription",
+    data: { color: "#3b82f6" },
+  },
+  {
+    id: "s-upload",
+    source: "n-browser",
+    target: "n-storage",
+    sourceHandle: "bottom-out",
+    targetHandle: "left-in",
+    type: "packet",
+    label: "Upload via presigned URL",
     data: { color: "#14b8a6" },
   },
   {
-    id: "s-2",
+    id: "s-web-db",
     source: "n-web",
     target: "n-postgres",
     sourceHandle: "top-out",
     targetHandle: "left-in",
     type: "packet",
-    label: "Create/update transcription rows",
+    label: "Persist transcription state",
     data: { color: "#8b5cf6" },
   },
   {
-    id: "s-3",
+    id: "s-web-redis",
     source: "n-web",
     target: "n-redis",
     sourceHandle: "right-out",
@@ -100,82 +118,104 @@ export const ALL_EDGES: Edge[] = [
     data: { color: "#f97316" },
   },
   {
-    id: "s-4",
+    id: "s-redis-worker",
     source: "n-redis",
     target: "n-worker",
-    sourceHandle: "left-out",
-    targetHandle: "right-in",
+    sourceHandle: "right-out",
+    targetHandle: "left-in",
     type: "packet",
     label: "Worker consumes job",
     data: { color: "#f97316" },
   },
   {
-    id: "s-5",
+    id: "s-worker-storage",
     source: "n-worker",
-    target: "n-minio",
-    sourceHandle: "right-out",
-    targetHandle: "left-in",
+    target: "n-storage",
+    sourceHandle: "bottom-out",
+    targetHandle: "right-in",
     type: "packet",
-    label: "Download audio via URL",
+    label: "Read audio via signed URL",
     data: { color: "#eab308" },
   },
   {
-    id: "s-6",
+    id: "s-worker-redis",
     source: "n-worker",
     target: "n-redis",
-    sourceHandle: "top-out",
-    targetHandle: "bottom-in",
+    sourceHandle: "left-out",
+    targetHandle: "right-in",
     type: "packet",
     label: "Publish progress",
     data: { color: "#ec4899" },
   },
   {
-    id: "s-7",
+    id: "s-redis-web",
+    source: "n-redis",
+    target: "n-web",
+    sourceHandle: "left-out",
+    targetHandle: "right-in",
+    type: "packet",
+    label: "Progress events",
+    data: { color: "#ec4899" },
+  },
+  {
+    id: "s-web-browser",
+    source: "n-web",
+    target: "n-browser",
+    sourceHandle: "left-out",
+    targetHandle: "right-in",
+    type: "packet",
+    label: "Stream progress via SSE",
+    data: { color: "#14b8a6" },
+  },
+  {
+    id: "s-worker-web",
     source: "n-worker",
     target: "n-web",
-    sourceHandle: "right-out",
-    targetHandle: "left-in",
+    sourceHandle: "left-out",
+    targetHandle: "right-in",
     type: "packet",
-    label: "Signed callback",
+    label: "Signed result callback",
     data: { color: "#ec4899" },
+  },
+  {
+    id: "s-web-db-result",
+    source: "n-web",
+    target: "n-postgres",
+    sourceHandle: "top-out",
+    targetHandle: "right-in",
+    type: "packet",
+    label: "Save transcript segments",
+    data: { color: "#8b5cf6" },
   },
 ];
 
-export const FLOWS = [
+export const ARCHITECTURE_STEPS = [
   {
-    id: "overall",
-    label: "Overall Architecture",
-    icon: Workflow,
-    color: "#2dd4bf",
-    steps: [
-      {
-        id: "step-1",
-        title: "Persist + Queue",
-        description:
-          "Web writes transcription metadata and enqueues a BullMQ job.",
-        edges: ["s-2", "s-3"],
-      },
-      {
-        id: "step-2",
-        title: "Storage I/O",
-        description:
-          "Web/worker interact with MinIO for audio upload and retrieval.",
-        edges: ["s-1", "s-5"],
-      },
-      {
-        id: "step-3",
-        title: "Worker Execution",
-        description:
-          "Worker consumes queue jobs from Redis and processes audio.",
-        edges: ["s-4"],
-      },
-      {
-        id: "step-4",
-        title: "Progress + Completion",
-        description:
-          "Worker pushes progress to Redis and final callback to web.",
-        edges: ["s-6", "s-7"],
-      },
-    ],
+    id: "upload",
+    title: "Upload",
+    description:
+      "The browser uploads audio directly to S3-compatible storage using a presigned URL. The web app records the transcription and queues it for processing.",
+    edges: ["s-browser-web", "s-upload", "s-web-db", "s-web-redis"],
+  },
+  {
+    id: "process",
+    title: "Process",
+    description:
+      "Redis/BullMQ delivers the job to the Python worker, which reads the stored audio and runs the requested transcription mode.",
+    edges: ["s-redis-worker", "s-worker-storage"],
+  },
+  {
+    id: "progress",
+    title: "Live progress",
+    description:
+      "The worker publishes progress through Redis. The web app streams updates to the browser over Server-Sent Events.",
+    edges: ["s-worker-redis", "s-redis-web", "s-web-browser"],
+  },
+  {
+    id: "save",
+    title: "Save result",
+    description:
+      "The worker sends a signed callback. The web app verifies it and persists the completed transcript and segments in PostgreSQL.",
+    edges: ["s-worker-web", "s-web-db-result"],
   },
 ];

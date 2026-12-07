@@ -82,6 +82,7 @@ export function ResetPasswordView({ dict }: ResetPasswordViewProps) {
     try {
       const { error } = await authClient.resetPassword({
         newPassword: formData.password,
+        token,
       });
 
       if (error) {
@@ -114,7 +115,7 @@ export function ResetPasswordView({ dict }: ResetPasswordViewProps) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="password">{dict.auth.resetPassword.password.label}</Label>
           <div className="relative">
@@ -122,6 +123,7 @@ export function ResetPasswordView({ dict }: ResetPasswordViewProps) {
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
               placeholder={dict.auth.resetPassword.password.placeholder}
               value={formData.password}
               onChange={handleChange}
@@ -155,6 +157,7 @@ export function ResetPasswordView({ dict }: ResetPasswordViewProps) {
               id="confirmPassword"
               name="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
               placeholder={dict.auth.resetPassword.confirmPassword.placeholder}
               value={formData.confirmPassword}
               onChange={handleChange}

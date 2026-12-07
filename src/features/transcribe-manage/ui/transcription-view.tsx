@@ -130,7 +130,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     clearSearch,
   } = useTranscriptionStore();
 
-  const fetchSettings = useSettingsStore((state) => state.fetchSettings);
   const {
     isEnabled: isSpellcheckEnabled,
     isSupported: isSpellcheckSupported,
@@ -183,11 +182,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     }
     toggleSpellcheck();
   };
-
-  // Fetch settings on mount
-  useEffect(() => {
-    fetchSettings();
-  }, [fetchSettings]);
 
   // Set spellcheck language when transcriptionData is loaded
   useEffect(() => {

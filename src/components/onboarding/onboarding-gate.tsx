@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSettingsStore } from "@/features/setting/store/settings-store";
+import { AlertCircle } from "lucide-react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import OnboardingTour from "./onboarding-tour";
 
 type TourKey = "dashboard" | "editor";
@@ -27,12 +34,30 @@ export function OnboardingGate({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { hasLoaded, getTourStatus } = useSettingsStore();
+  const {
+    error,
+    fetchSettings,
+    getTourStatus,
+    hasLoaded,
+    isLoading,
+  } = useSettingsStore();
   const [gateReady, setGateReady] = useState(false);
   const [gatePassed, setGatePassed] = useState(false);
+  const continuedWithoutSettings = useRef(false);
 
   useEffect(() => {
+    void fetchSettings();
+  }, [fetchSettings]);
+
+  useEffect(() => {
+    if (error) {
+      continuedWithoutSettings.current = true;
+      setGateReady(true);
+      setGatePassed(true);
+      return;
+    }
     if (!hasLoaded) return;
+    if (continuedWithoutSettings.current) return;
     const tourKey = getTourKeyForPathname(pathname);
     if (!tourKey) {
       setGateReady(true);
@@ -47,7 +72,7 @@ export function OnboardingGate({
       setGateReady(true);
       setGatePassed(false);
     }
-  }, [pathname, hasLoaded, getTourStatus]);
+  }, [pathname, error, hasLoaded, getTourStatus]);
 
   if (!gateReady) {
     return (
@@ -60,7 +85,33 @@ export function OnboardingGate({
   }
 
   if (gatePassed) {
-    return <>{children}</>;
+    return (
+      <>
+        {error && (
+          <div className="container mx-auto max-w-7xl px-4 pt-4">
+            <Alert variant="destructive">
+              <AlertCircle />
+              <AlertTitle>Saved settings unavailable</AlertTitle>
+              <AlertDescription>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p>{error}</p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isLoading}
+                    onClick={() => void fetchSettings()}
+                  >
+                    {isLoading ? "Retrying..." : "Retry"}
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+        {children}
+      </>
+    );
   }
 
   return (

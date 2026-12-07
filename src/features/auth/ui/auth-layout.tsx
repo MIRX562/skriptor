@@ -69,7 +69,7 @@ export default function AuthLayout({
           </p>
           <div className="flex items-center space-x-4">
             <Link
-              href="/terms"
+              href="/tos"
               className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
             >
               Terms

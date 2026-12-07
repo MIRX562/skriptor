@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,20 +15,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { formatDate } from "@/lib/utils";
+import { supportEmail } from "@/features/legal/content";
 
 const formSchema = z.object({
   name: z.string().optional(),
@@ -196,40 +185,22 @@ export function ProfileForm() {
         <CardContent className="p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-red-900 dark:text-red-400">
-                Danger Zone
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Account deletion
               </h3>
-              <p className="text-sm text-red-700/60 dark:text-red-400/60">
-                 Irreversible actions. Once you delete your account, there is no going back.
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Self-service account deletion is not currently available.
+                Contact support to request deletion. The address is a temporary
+                placeholder and must be replaced before launch.
               </p>
             </div>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" className="h-11 px-6 rounded-xl font-semibold shadow-lg shadow-red-500/20 active:scale-[0.98] transition-all">
-                  Delete Account
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-3xl border-slate-200 dark:border-slate-800">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-xl font-bold">
-                    Are you absolutely sure?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
-                    This action cannot be undone. This will permanently delete
-                    your account and remove all your data from our servers.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter className="gap-3">
-                  <AlertDialogCancel className="rounded-xl border-slate-200 dark:border-slate-800">Cancel</AlertDialogCancel>
-                  <AlertDialogAction 
-                    onClick={() => authClient.deleteUser()}
-                    className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
-                  >
-                    Yes, delete my account
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button asChild variant="outline" className="h-11 px-6 rounded-xl">
+              <a
+                href={`mailto:${supportEmail}?subject=${encodeURIComponent("Account deletion request")}`}
+              >
+                Request account deletion
+              </a>
+            </Button>
           </div>
         </CardContent>
       </Card>

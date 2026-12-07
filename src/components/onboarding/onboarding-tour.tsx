@@ -28,7 +28,6 @@ export default function OnboardingTour({
   const router = useRouter();
   const {
     hasLoaded,
-    fetchSettings,
     setTourStatus,
     getTourStatus,
   } = useSettingsStore();
@@ -38,10 +37,6 @@ export default function OnboardingTour({
     "idle"
   );
   const currentTourRef = useRef<TourKey | null>(null);
-
-  useEffect(() => {
-    fetchSettings();
-  }, [fetchSettings]);
 
   const startDriverTour = useCallback(
     (config: TourConfig) => {

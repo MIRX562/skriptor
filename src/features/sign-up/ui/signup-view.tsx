@@ -43,18 +43,20 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
   const searchParams = useSearchParams();
   const isPendingUpload = searchParams.get("pending") === "1";
 
-  function onSubmit(values: z.infer<typeof signUpEmailSchema>) {
+  async function onSubmit(values: z.infer<typeof signUpEmailSchema>) {
+    const signUpPromise = signUpEmail(values);
+    toast.promise(signUpPromise, {
+      loading: dict.auth.signUp.messages.loading,
+      error: dict.auth.signUp.messages.error,
+      success: dict.auth.signUp.messages.success,
+    });
+
     try {
-      toast.promise(signUpEmail(values), {
-        loading: dict.auth.signUp.messages.loading,
-        error: dict.auth.signUp.messages.error,
-        success: dict.auth.signUp.messages.success,
-      });
+      await signUpPromise;
+      router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
     } catch (error) {
-      console.error("Form submission error", error);
-      toast.error(dict.auth.signUp.messages.error);
+      console.error("Sign-up failed:", error);
     }
-    router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
   }
 
   return (
@@ -77,7 +79,11 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
             </div>
           )}
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form
+              method="post"
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="space-y-4"
+            >
               <FormField
                 control={form.control}
                 name="name"
@@ -87,6 +93,7 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
                     <FormControl>
                       <Input
                         placeholder={dict.auth.signUp.name.placeholder}
+                        autoComplete="name"
                         {...field}
                       />
                     </FormControl>
@@ -108,6 +115,7 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
                       <Input
                         placeholder={dict.auth.signUp.email.placeholder}
                         type="email"
+                        autoComplete="username"
                         {...field}
                       />
                     </FormControl>
@@ -128,6 +136,7 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
                     <FormControl>
                       <PasswordInput
                         placeholder={dict.auth.signUp.password.placeholder}
+                        autoComplete="new-password"
                         {...field}
                       />
                     </FormControl>
@@ -142,6 +151,8 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
                 type="submit"
                 variant="outline"
                 className="w-full bg-teal-500 dark:bg-teal-400 text-primary-foreground"
+                disabled={form.formState.isSubmitting}
+                aria-busy={form.formState.isSubmitting}
               >
                 {dict.auth.signUp.submit}
               </Button>
@@ -177,9 +188,10 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
             </Link>
           </div>
           <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 [&_a]:hover:text-primary  ">
-            {dict.auth.signIn.tosPrefix} <a href="#">{dict.auth.signIn.tos}</a>{" "}
+            {dict.auth.signIn.tosPrefix}{" "}
+            <Link href="/tos">{dict.auth.signIn.tos}</Link>{" "}
             {dict.auth.signIn.and}{" "}
-            <a href="#">{dict.auth.signIn.privacyPolicy}</a>.
+            <Link href="/privacy">{dict.auth.signIn.privacyPolicy}</Link>.
           </div>
         </CardContent>
       </Card>

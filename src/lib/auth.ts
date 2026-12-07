@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db";
 import { sendEmail } from "./email";
 import VerificationEmail from "@/features/verify-email/ui/email-template";
+import ResetPasswordEmail from "@/features/reset-password/ui/reset-password-email";
 import { redis } from "./redis";
 import { account, session, user, verification } from "@/db/schema";
 import { nextCookies } from "better-auth/next-js";
@@ -57,6 +58,18 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: true,
     requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        from: "Skriptor <skriptor@mirx.my.id>",
+        to: user.email,
+        subject: "Reset your Skriptor password",
+        react: ResetPasswordEmail({
+          username: user.name,
+          resetUrl: url,
+          baseUrl: process.env.BETTER_AUTH_URL,
+        }),
+      });
+    },
   },
   emailVerification: {
     sendOnSignUp: true,

@@ -70,6 +70,7 @@
     "react-hook-form": "^7.92.0",
     "recharts": "3.8.0",
     "resend": "^6.38.1",
+    "reveal.js": "^6.0.2",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "wavesurfer.js": "^7.12.12",

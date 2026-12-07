@@ -46,6 +46,23 @@ const defaultSettings: UserSettingsData = {
   preferences: {},
 };
 
+function isSettingsResult(
+  value: unknown,
+): value is { success: true; data: Partial<UserSettingsData> } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "success" in value &&
+    value.success === true &&
+    "data" in value &&
+    typeof value.data === "object" &&
+    value.data !== null &&
+    !Array.isArray(value.data)
+  );
+}
+
+let pendingSettingsFetch: Promise<void> | null = null;
+
 export const useSettingsStore = create<SettingsState>()(
   devtools(
     (set, get) => ({
@@ -55,29 +72,57 @@ export const useSettingsStore = create<SettingsState>()(
       hasLoaded: false,
 
       fetchSettings: async () => {
-        if (get().hasLoaded) return;
-        set({ isLoading: true, error: null });
-        try {
-          const res = await fetch("/api/settings");
-          if (!res.ok) throw new Error("Failed to fetch settings");
-          const result = await res.json();
-          if (result.success && result.data) {
+        if (get().hasLoaded && !get().error) return;
+        if (pendingSettingsFetch) return pendingSettingsFetch;
+
+        pendingSettingsFetch = (async () => {
+          set({ isLoading: true });
+          try {
+            const res = await fetch("/api/settings");
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}`);
+            }
+
+            const result: unknown = await res.json();
+            if (!isSettingsResult(result)) {
+              throw new Error("Invalid settings response");
+            }
+
             set({
-              theme: result.data.theme || "system",
-              emailNotifications: result.data.emailNotifications ?? true,
-              pushNotifications: result.data.pushNotifications ?? true,
-              defaultLanguage: result.data.defaultLanguage || "en",
-              defaultSpeakerIdentification: result.data.defaultSpeakerIdentification ?? true,
-              defaultTranscriptionMode: result.data.defaultTranscriptionMode || "standard",
-              preferences: result.data.preferences || {},
+              theme: result.data.theme || defaultSettings.theme,
+              emailNotifications:
+                result.data.emailNotifications ??
+                defaultSettings.emailNotifications,
+              pushNotifications:
+                result.data.pushNotifications ?? defaultSettings.pushNotifications,
+              defaultLanguage:
+                result.data.defaultLanguage || defaultSettings.defaultLanguage,
+              defaultSpeakerIdentification:
+                result.data.defaultSpeakerIdentification ??
+                defaultSettings.defaultSpeakerIdentification,
+              defaultTranscriptionMode:
+                result.data.defaultTranscriptionMode ||
+                defaultSettings.defaultTranscriptionMode,
+              preferences: result.data.preferences || defaultSettings.preferences,
               hasLoaded: true,
+              error: null,
             });
+          } catch (error) {
+            console.error("Error fetching settings:", error);
+            const message =
+              error instanceof Error && error.message.startsWith("HTTP ")
+                ? `Saved settings are unavailable (${error.message}). The app will use defaults for now.`
+                : "Saved settings could not be loaded. The app will use defaults for now.";
+            set({ error: message, hasLoaded: true });
+          } finally {
+            set({ isLoading: false });
           }
-        } catch (error) {
-          console.error("Error fetching settings:", error);
-          set({ error: "Failed to load settings from server" });
+        })();
+
+        try {
+          await pendingSettingsFetch;
         } finally {
-          set({ isLoading: false });
+          pendingSettingsFetch = null;
         }
       },
 

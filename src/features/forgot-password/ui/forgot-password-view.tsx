@@ -106,12 +106,14 @@ export function ForgotPasswordView({ dict }: ForgotPasswordViewProps) {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">{dict.auth.forgotPassword.email.label}</Label>
             <Input
               id="email"
+              name="email"
               type="email"
+              autoComplete="email"
               placeholder={dict.auth.forgotPassword.email.placeholder}
               value={email}
               onChange={(e) => {

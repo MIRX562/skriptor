@@ -12,21 +12,15 @@ export async function sendEmail({
   subject: string;
   from?: string;
   react?: React.ReactElement;
-}) {
-  try {
-    const { data, error } = await resend.emails.send({
-      from,
-      to,
-      subject,
-      react,
-    });
+}): Promise<void> {
+  const { error } = await resend.emails.send({
+    from,
+    to,
+    subject,
+    react,
+  });
 
-    if (error) {
-      return Response.json({ error }, { status: 500 });
-    }
-
-    return Response.json({ data });
-  } catch (error) {
-    return Response.json({ error }, { status: 500 });
+  if (error) {
+    throw new Error(`Failed to send email: ${error.message}`);
   }
 }

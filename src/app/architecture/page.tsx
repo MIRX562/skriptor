@@ -1,17 +1,41 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Presentation } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { ArchitectureDiagram } from "@/features/architecture/ui/architecture-diagram";
 import { AuthFlow } from "@/features/architecture/ui/auth-flow";
-import { JobQueueFlow } from "@/features/architecture/ui/job-queue-flow";
 import { BenchmarkFlow } from "@/features/architecture/ui/benchmark-flow";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowLeft, Share2, Info } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { CopyLinkButton } from "@/features/architecture/ui/copy-link-button";
+import { JobQueueFlow } from "@/features/architecture/ui/job-queue-flow";
+import { WhisperXFlow } from "@/features/architecture/ui/whisperx-flow";
 
 export const metadata = {
-  title: "Architecture | Skriptor",
+  title: "How Skriptor Works | Skriptor",
   description:
-    "Explore the technical architecture of Skriptor's AI transcription engine.",
+    "Follow audio through Skriptor's transcription, editing, and export flows.",
 };
+
+const editorSteps = [
+  {
+    number: "01",
+    title: "Correct",
+    detail: "Edit transcript text and speaker labels.",
+  },
+  {
+    number: "02",
+    title: "Adjust timing",
+    detail: "Change each segment's start and end timestamps.",
+  },
+  {
+    number: "03",
+    title: "Reshape",
+    detail: "Add, remove, and reorder transcript segments.",
+  },
+  {
+    number: "04",
+    title: "Export",
+    detail: "TXT, DOCX, PDF, SRT, CSV, or XLSX.",
+  },
+];
 
 export default function ArchitecturePage() {
   return (
@@ -21,156 +45,207 @@ export default function ArchitecturePage() {
         <div className="absolute -bottom-[25%] -right-[10%] w-[50%] h-[50%] bg-purple-500/10 blur-[120px] rounded-full" />
       </div>
 
-      <div className="relative z-10 max-w-[1700px] mx-auto px-6 py-12">
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="space-y-4">
-            <Link href="/">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-2 text-white/50 hover:text-white hover:bg-white/5 -ml-3"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Home
-              </Button>
+      <div className="relative z-10 mx-auto max-w-[1700px] px-6 py-12">
+        <header className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="space-y-5">
+            <Link
+              href="/"
+              className="-ml-3 inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-white/55 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              Back to Home
             </Link>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-4xl md:text-5xl font-black tracking-tighter">
-                  System <span className="text-teal-400">Architecture</span>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-4xl font-black tracking-tighter md:text-5xl">
+                  How <span className="text-teal-400">Skriptor Works</span>
                 </h1>
                 <Badge
                   variant="outline"
-                  className="bg-teal-500/10 text-teal-400 border-teal-500/20 px-3 py-1 font-mono text-[10px] uppercase tracking-widest"
+                  className="border-teal-500/20 bg-teal-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-teal-400"
                 >
-                  v1.0.0-stable
+                  SYSTEM OVERVIEW
                 </Badge>
               </div>
-              <p className="text-lg text-white/40 max-w-2xl font-medium leading-relaxed">
-                Precise system-level diagrams for topology, authentication
-                internals, asynchronous queue lifecycle, and benchmark
-                evaluation pipeline.
+              <p className="max-w-2xl text-lg font-medium leading-relaxed text-white/50">
+                Follow one audio file from browser upload through processing,
+                transcript editing, and export.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-white/5 border-white/10 hover:bg-white/10 gap-2"
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/slides"
+              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-teal-400/30 bg-teal-400/10 px-3 text-sm font-medium text-teal-100 transition-colors hover:bg-teal-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
             >
-              <Share2 className="w-4 h-4" />
-              Share Specs
-            </Button>
-            <Button
-              size="sm"
-              className="bg-teal-500 hover:bg-teal-600 text-black font-bold gap-2"
-            >
-              <Info className="w-4 h-4" />
-              Full Documentation
-            </Button>
+              <Presentation aria-hidden="true" className="size-4" />
+              View slide deck
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+            <CopyLinkButton />
           </div>
         </header>
 
-        <section className="space-y-14">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black tracking-tighter">
-                Overall <span className="text-teal-400">Architecture</span>
+        <div className="space-y-20">
+          <section aria-labelledby="system-overview" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="system-overview"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                System <span className="text-teal-400">overview</span>
               </h2>
               <Badge
                 variant="outline"
-                className="bg-teal-500/10 text-teal-400 border-teal-500/20 px-3 py-1 font-mono text-[10px] uppercase tracking-widest"
+                className="border-teal-500/20 bg-teal-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-teal-400"
               >
-                Web + Postgres + Redis + MinIO + Worker
+                Browser + Web + Postgres + Redis + S3 + Worker
               </Badge>
             </div>
-            <p className="text-sm text-white/40 max-w-3xl font-medium leading-relaxed">
-              High-level topology constrained to the five primary runtime
-              components and their production data paths.
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              See how audio, jobs, progress, and completed transcript data move
+              between the primary services. Select a stage to highlight its
+              path.
             </p>
             <ArchitectureDiagram />
-          </div>
+          </section>
 
-          <div className="space-y-4 pt-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black tracking-tighter">
-                Better Auth{" "}
-                <span className="text-emerald-400">Architecture</span>
+          <section aria-labelledby="job-lifecycle" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="job-lifecycle"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                From upload to{" "}
+                <span className="text-orange-400">transcript</span>
               </h2>
               <Badge
                 variant="outline"
-                className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-mono text-[10px] uppercase tracking-widest"
+                className="border-orange-500/20 bg-orange-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-orange-400"
               >
-                Drizzle + Redis + Resend + OAuth
+                ASYNC JOB LIFECYCLE
               </Badge>
             </div>
-            <p className="text-sm text-white/40 max-w-3xl font-medium leading-relaxed">
-              Derived from current `lib/auth.ts`: Better Auth uses PostgreSQL
-              via Drizzle adapter, Redis as secondary storage and rate-limit
-              backing store, Resend for verification email delivery, Google
-              OAuth as optional social login, and cookie sessions through
-              `nextCookies` plugin.
-            </p>
-            <AuthFlow />
-          </div>
-
-          <div className="space-y-4 pt-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black tracking-tighter">
-                Job Queue <span className="text-orange-400">Lifecycle</span>
-              </h2>
-              <Badge
-                variant="outline"
-                className="bg-orange-500/10 text-orange-400 border-orange-500/20 px-3 py-1 font-mono text-[10px] uppercase tracking-widest"
-              >
-                Creation → Completed
-              </Badge>
-            </div>
-            <p className="text-sm text-white/40 max-w-3xl font-medium leading-relaxed">
-              End-to-end asynchronous flow from presigned upload and queue
-              creation, through worker execution and live progress, until signed
-              callback verification and final persistence.
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              Audio upload and transcription run asynchronously. Redis/BullMQ
+              schedules the worker, while the browser receives live progress
+              and the web app persists the verified result.
             </p>
             <JobQueueFlow />
-          </div>
+          </section>
 
-          <div className="space-y-4 pt-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black tracking-tighter">
-                Benchmarking <span className="text-purple-400">Pipeline</span>
+          <section aria-labelledby="worker-pipeline" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="worker-pipeline"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                Inside the <span className="text-blue-400">worker</span>
               </h2>
               <Badge
                 variant="outline"
-                className="bg-purple-500/10 text-purple-400 border-purple-500/20 px-3 py-1 font-mono text-[10px] uppercase tracking-widest"
+                className="border-blue-500/20 bg-blue-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-blue-400"
               >
-                Performance Metrics
+                WHISPERX PIPELINE
               </Badge>
             </div>
-            <p className="text-sm text-white/40 max-w-3xl font-medium leading-relaxed">
-              Script-accurate flow from device probing and dataset loading to
-              model loop evaluation, metric aggregation, JSON output, and
-              Streamlit visualization.
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              The worker resolves Fast, Balanced, or Accurate to its configured
+              model, transcribes audio, aligns word timestamps when possible,
+              and can optionally identify speakers.
+            </p>
+            <WhisperXFlow />
+          </section>
+
+          <section aria-labelledby="transcript-review" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="transcript-review"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                Review, refine, <span className="text-teal-400">share</span>
+              </h2>
+              <Badge
+                variant="outline"
+                className="border-teal-500/20 bg-teal-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-teal-400"
+              >
+                TRANSCRIPT EDITOR
+              </Badge>
+            </div>
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              Editing is part of the workflow: refine text and timing, reshape
+              segments, then save and export the result.
+            </p>
+            <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {editorSteps.map((step) => (
+                <li
+                  key={step.number}
+                  className="flex min-h-32 flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5"
+                >
+                  <span className="font-mono text-xs font-bold text-teal-300">
+                    {step.number}
+                  </span>
+                  <h3 className="text-lg font-bold">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-white/50">
+                    {step.detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="auth-architecture" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="auth-architecture"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                Identity and <span className="text-emerald-400">sessions</span>
+              </h2>
+              <Badge
+                variant="outline"
+                className="border-emerald-500/20 bg-emerald-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-emerald-400"
+              >
+                BETTER AUTH
+              </Badge>
+            </div>
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              Better Auth handles email/password and optional Google sign-in.
+              Account data is stored in PostgreSQL, Redis backs secondary
+              storage and rate limiting, and Resend delivers account emails.
+            </p>
+            <AuthFlow />
+          </section>
+
+          <section aria-labelledby="benchmark-pipeline" className="space-y-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="benchmark-pipeline"
+                className="text-2xl font-black tracking-tighter md:text-3xl"
+              >
+                How quality is{" "}
+                <span className="text-purple-400">evaluated</span>
+              </h2>
+              <Badge
+                variant="outline"
+                className="border-purple-500/20 bg-purple-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-purple-400"
+              >
+                BENCHMARK PIPELINE
+              </Badge>
+            </div>
+            <p className="max-w-3xl text-sm font-medium leading-relaxed text-white/50">
+              The separate benchmark app compares model output with reference
+              transcripts, records accuracy and resource metrics, and prepares
+              results for analysis.
             </p>
             <BenchmarkFlow />
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <footer className="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-[0.2em] font-bold text-white/20">
+        <footer className="mt-20 border-t border-white/5 pt-8 text-[10px] font-bold uppercase tracking-[0.2em] text-white/20">
           <div>© 2026 Skriptor Infrastructure</div>
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-white transition-colors">
-              Security
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              Performance
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              Uptime
-            </a>
-          </div>
         </footer>
       </div>
     </main>

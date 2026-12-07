@@ -85,11 +85,17 @@ export const VerificationEmail = ({
               The ultimate AI transcription platform.
             </Text>
             <Text className="text-xs text-slate-500 text-center">
-              <Link href="#" className="text-teal-600 no-underline">
+              <Link
+                href={new URL("/privacy", baseUrl).toString()}
+                className="text-teal-600 no-underline"
+              >
                 Privacy Policy
               </Link>{" "}
               •{" "}
-              <Link href="#" className="text-teal-600 no-underline">
+              <Link
+                href={new URL("/tos", baseUrl).toString()}
+                className="text-teal-600 no-underline"
+              >
                 Terms of Service
               </Link>
             </Text>
