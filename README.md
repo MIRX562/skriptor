@@ -364,11 +364,11 @@ Re-check and accept terms on:
 
 ## Benchmarking
 
-Inside `worker/`:
+From the repository root:
 
 ```bash
-python3 benchmark/benchmark.py
-streamlit run benchmark/dashboard.py
+task benchmark:run
+task benchmark:dashboard
 ```
 
 Benchmark image is also available via `worker/Dockerfile.benchmark`.

@@ -1,9 +1,9 @@
-FROM docker.io/nvidia/cuda:11.8.0-base-ubuntu22.04
+FROM docker.io/nvidia/cuda:12.8.1-base-ubuntu22.04
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive \
-    PATH="/app/.venv/bin:/uv/bin:${PATH}" \
+    PATH="/app/benchmark/.venv/bin:/uv/bin:${PATH}" \
     HF_HOME="/app/.cache/huggingface" \
     XDG_CACHE_HOME="/app/.cache" \
     UV_HTTP_TIMEOUT=120
@@ -24,20 +24,12 @@ WORKDIR /app
 
 RUN useradd -m -u 10001 appuser && mkdir -p /app/.cache /app/audio_dataset && chown appuser:appuser /app/.cache /app/audio_dataset
 
-# Copy only dependency metadata first for better cache hit rate
+# The benchmark project has its own environment and references the worker locally.
 COPY --chown=appuser:appuser pyproject.toml uv.lock README.md ./
-COPY --chown=appuser:appuser benchmark/requirements.txt ./benchmark/requirements.txt
-
-# Install worker runtime deps from lockfile, then install WhisperX explicitly.
-# The historical lockfile can omit the Git dependency even though pyproject.toml declares it.
-RUN uv sync --frozen --no-dev --no-install-project && \
-        uv pip install --python /app/.venv/bin/python --no-cache \
-            "whisperx @ git+https://github.com/m-bain/whisperX.git" && \
-        uv pip install --python /app/.venv/bin/python --no-cache -r benchmark/requirements.txt
-
-# Copy source code (datasets are intentionally excluded to keep image small)
 COPY --chown=appuser:appuser worker ./worker
+COPY --chown=appuser:appuser benchmark/pyproject.toml benchmark/uv.lock benchmark/README.md ./benchmark/
 COPY --chown=appuser:appuser benchmark ./benchmark
+RUN uv sync --project benchmark --frozen --no-dev
 
 # Optional model preloading for benchmarks
 ARG PRELOAD_MODELS=""

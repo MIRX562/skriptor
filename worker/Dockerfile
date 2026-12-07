@@ -1,4 +1,4 @@
-FROM docker.io/nvidia/cuda:11.8.0-base-ubuntu22.04
+FROM docker.io/nvidia/cuda:12.8.1-base-ubuntu22.04
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

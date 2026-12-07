@@ -1,0 +1,23 @@
+[project]
+name = "skriptor-benchmark"
+version = "0.1.0"
+description = "Benchmark suite for Skriptor transcription models"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "skriptor-worker",
+    "jiwer",
+    "psutil",
+    "pandas",
+    "openpyxl",
+    "streamlit",
+    "plotly",
+    "tabulate",
+    "matplotlib",
+    "statsmodels",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+skriptor-worker = { path = "..", editable = true }

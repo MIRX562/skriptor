@@ -86,7 +86,7 @@ tasks:
     desc: Install worker dependencies
     dir: worker
     cmds:
-      - uv sync --index-strategy unsafe-best-match
+      - uv sync --locked
 
   worker:run:
     desc: Run the transcription worker
@@ -100,23 +100,29 @@ tasks:
     cmds:
       - uv run --locked --extra dev pytest {{.CLI_ARGS}}
 
+  benchmark:install:
+    desc: Install benchmark dependencies in its own virtual environment
+    dir: worker/benchmark
+    cmds:
+      - uv sync --locked
+
   benchmark:run:
     desc: Run the transcription benchmark (pass benchmark arguments after --)
-    dir: worker
+    dir: worker/benchmark
     cmds:
-      - uv run --locked --with-requirements benchmark/requirements.txt python benchmark/benchmark.py {{.CLI_ARGS}}
+      - uv run --locked python benchmark.py {{.CLI_ARGS}}
 
   benchmark:dashboard:
     desc: Start the benchmark dashboard
-    dir: worker
+    dir: worker/benchmark
     cmds:
-      - uv run --locked --with-requirements benchmark/requirements.txt streamlit run benchmark/dashboard.py
+      - uv run --locked streamlit run dashboard.py
 
   benchmark:export:
     desc: Export benchmark reports
-    dir: worker
+    dir: worker/benchmark
     cmds:
-      - uv run --locked --with-requirements benchmark/requirements.txt python benchmark/exporter.py
+      - uv run --locked python exporter.py
 
   image:build:web:
     desc: Build the web Docker image locally

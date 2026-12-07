@@ -63,8 +63,7 @@ scp -P [RUNPOD_PORT] root@[RUNPOD_IP]:/app/benchmark/benchmarking_report.md ./be
 Once the `benchmark_results.json` is on your machine, you can run the dashboard locally to visualize the data:
 
 ```bash
-cd worker
-streamlit run benchmark/dashboard.py
+task benchmark:dashboard
 ```
 
 ---
@@ -72,7 +71,15 @@ streamlit run benchmark/dashboard.py
 ## Development Setup
 
 1. Install `uv`: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-2. Sync dependencies: `uv sync --index-strategy unsafe-best-match`
+2. Install worker dependencies: `task worker:install` (or `uv sync --locked` from this directory).
+3. Install benchmark dependencies separately: `task benchmark:install` (or `uv sync --locked` from `worker/benchmark`).
+
+Both projects require Python 3.10–3.13 because the pinned PyTorch release does
+not support Python 3.14.
+
+The worker and benchmark use independent `.venv` directories and lockfiles. The
+benchmark environment depends on the worker project, so it can run the same
+transcriber without adding benchmark-only packages to the worker environment.
 
 ### Environment Variables
 
