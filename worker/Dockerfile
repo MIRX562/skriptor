@@ -3,7 +3,7 @@ FROM docker.io/nvidia/cuda:12.8.1-base-ubuntu22.04
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DEBIAN_FRONTEND=noninteractive \
-    PATH="/app/.venv/bin:${PATH}" \
+    PATH="/app/worker/.venv/bin:${PATH}" \
     HF_HOME="/app/.cache/huggingface" \
     XDG_CACHE_HOME="/app/.cache" \
     UV_HTTP_TIMEOUT=120
@@ -35,13 +35,12 @@ RUN useradd \
 
 # Copy dependency metadata first for Docker layer caching
 COPY --chown=appuser:appuser \
-    pyproject.toml \
-    uv.lock \
-    README.md \
-    ./
+    worker/pyproject.toml \
+    worker/uv.lock \
+    ./worker/
 
 # Install locked dependencies without installing the project yet
-RUN uv sync \
+RUN uv sync --project worker \
     --frozen \
     --no-dev \
     --no-install-project
@@ -50,7 +49,7 @@ RUN uv sync \
 COPY --chown=appuser:appuser worker ./worker
 
 # Install the project itself
-RUN uv sync \
+RUN uv sync --project worker \
     --frozen \
     --no-dev
 

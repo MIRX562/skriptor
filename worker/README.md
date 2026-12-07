@@ -71,15 +71,16 @@ task benchmark:dashboard
 ## Development Setup
 
 1. Install `uv`: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-2. Install worker dependencies: `task worker:install` (or `uv sync --locked` from this directory).
+2. Install worker dependencies: `task worker:install` (or `uv sync --locked` from `worker/worker`).
 3. Install benchmark dependencies separately: `task benchmark:install` (or `uv sync --locked` from `worker/benchmark`).
 
 Both projects require Python 3.10–3.13 because the pinned PyTorch release does
 not support Python 3.14.
 
-The worker and benchmark use independent `.venv` directories and lockfiles. The
-benchmark environment depends on the worker project, so it can run the same
-transcriber without adding benchmark-only packages to the worker environment.
+The worker and benchmark use independent `.venv` directories and lockfiles.
+The worker environment and its project metadata live in `worker/worker`; the
+benchmark environment lives in `worker/benchmark` and depends on the local
+worker project.
 
 ### Environment Variables
 

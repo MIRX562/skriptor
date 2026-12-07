@@ -25,7 +25,6 @@ WORKDIR /app
 RUN useradd -m -u 10001 appuser && mkdir -p /app/.cache /app/audio_dataset && chown appuser:appuser /app/.cache /app/audio_dataset
 
 # The benchmark project has its own environment and references the worker locally.
-COPY --chown=appuser:appuser pyproject.toml uv.lock README.md ./
 COPY --chown=appuser:appuser worker ./worker
 COPY --chown=appuser:appuser benchmark/pyproject.toml benchmark/uv.lock benchmark/README.md ./benchmark/
 COPY --chown=appuser:appuser benchmark ./benchmark

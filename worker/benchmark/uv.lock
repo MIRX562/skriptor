@@ -4649,7 +4649,7 @@ requires-dist = [
     { name = "pandas" },
     { name = "plotly" },
     { name = "psutil" },
-    { name = "skriptor-worker", editable = "../" },
+    { name = "skriptor-worker", editable = "../worker" },
     { name = "statsmodels" },
     { name = "streamlit" },
     { name = "tabulate" },
@@ -4658,7 +4658,7 @@ requires-dist = [
 [[package]]
 name = "skriptor-worker"
 version = "0.1.0"
-source = { editable = "../" }
+source = { editable = "../worker" }
 dependencies = [
     { name = "boto3" },
     { name = "bullmq" },
