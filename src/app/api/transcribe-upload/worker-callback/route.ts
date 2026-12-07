@@ -120,12 +120,13 @@ export async function POST(req: NextRequest) {
     // Insert segments with integer speakerIndex
     if (segs.length > 0) {
       const now = new Date();
-      const values = segs.map((s) => ({
+      const values = segs.map((s, position) => ({
         transcriptionId: payload.transcriptionId,
         speakerIndex: s.speaker ? (speakerMap.get(s.speaker) ?? null) : null,
         text: s.text,
         startTime: Math.floor(s.startTimeMs),
         endTime: Math.floor(s.endTimeMs),
+        position,
         createdAt: now,
         updatedAt: now,
       }));

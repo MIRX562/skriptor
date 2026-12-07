@@ -41,7 +41,6 @@ interface DownloadOptionsProps {
     isSpeakerDiarized: boolean;
   };
   segments: Array<{
-    id: string;
     text: string;
     start: number;
     end: number;

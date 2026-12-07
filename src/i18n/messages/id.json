@@ -398,7 +398,14 @@
       "share": "Bagikan",
       "delete": "Hapus",
       "manageSpeakers": "Kelola Pembicara",
-      "retranscribe": "Transkripsi Ulang"
+      "retranscribe": "Transkripsi Ulang",
+      "addSegment": "Tambah segmen",
+      "segmentText": "Teks",
+      "startTimestamp": "Mulai (dtk)",
+      "endTimestamp": "Selesai (dtk)",
+      "moveSegmentUp": "Pindahkan segmen ke atas",
+      "moveSegmentDown": "Pindahkan segmen ke bawah",
+      "removeSegment": "Hapus segmen"
     },
     "retranscribe": {
       "title": "Opsi Transkripsi Ulang",
@@ -483,6 +490,9 @@
       "replacedAll": "Mengganti {count} kejadian \"{search}\" dengan \"{replace}\"",
       "saveSuccess": "Perubahan berhasil disimpan",
       "saveError": "Gagal menyimpan perubahan",
+      "invalidSegmentTime": "Waktu akhir setiap segmen harus setelah waktu mulai, dan timestamp tidak boleh negatif.",
+      "invalidSegment": "Setiap segmen harus memiliki teks dan rentang waktu yang valid.",
+      "invalidSegmentText": "Teks segmen tidak boleh kosong.",
       "spellcheckLanguageUnsupported": "{language} belum didukung untuk pemeriksaan ejaan.",
       "spellcheckUnsupported": "Pemeriksaan ejaan tidak didukung untuk bahasa saat ini.",
       "confirmDelete": "Apakah Anda yakin ingin menghapus transkripsi ini?",

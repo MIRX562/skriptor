@@ -12,7 +12,7 @@ function escapeRegExp(value: string): string {
 
 // UI-local segment shape — speakerIndex links to the speakers list
 export interface TranscriptionSegment {
-  id: string;
+  id: string | null;
   speakerIndex: number | null;
   text: string;
   start: number; // milliseconds
@@ -59,7 +59,10 @@ interface TranscriptionViewState {
   setSegments: (segments: TranscriptionSegment[]) => void;
   updateSegment: (
     index: number,
-    field: keyof Pick<TranscriptionSegment, "text" | "speakerIndex">,
+    field: keyof Pick<
+      TranscriptionSegment,
+      "text" | "speakerIndex" | "start" | "end"
+    >,
     value: string | number | null,
   ) => void;
 
@@ -158,13 +161,21 @@ export const useTranscriptionStore = create<TranscriptionViewState>()(
 
       updateSegment: (index, field, value) => {
         const segments = [...get().segments];
-        if (field === "text") {
-          segments[index] = { ...segments[index], text: value as string };
-        } else if (field === "speakerIndex") {
+        if (field === "text" && typeof value === "string") {
+          segments[index] = { ...segments[index], text: value };
+        } else if (
+          field === "speakerIndex" &&
+          (typeof value === "number" || value === null)
+        ) {
           segments[index] = {
             ...segments[index],
-            speakerIndex: value as number | null,
+            speakerIndex: value,
           };
+        } else if (
+          (field === "start" || field === "end") &&
+          typeof value === "number"
+        ) {
+          segments[index] = { ...segments[index], [field]: value };
         }
         set({ segments });
       },

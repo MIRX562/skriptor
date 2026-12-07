@@ -11,6 +11,7 @@ export const segments = pgTable("segments", {
   text: text("text").notNull(),
   startTime: integer("start_time").notNull(),
   endTime: integer("end_time").notNull(),
+  position: integer("position").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

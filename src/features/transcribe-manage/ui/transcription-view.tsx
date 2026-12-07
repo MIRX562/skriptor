@@ -22,6 +22,7 @@ import {
   RefreshCcw,
   SpellCheck,
   AlertCircle,
+  Plus,
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -76,6 +77,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isSpellcheckReviewOpen, setIsSpellcheckReviewOpen] = useState(false);
+  const [showSegmentValidation, setShowSegmentValidation] = useState(false);
   const [pendingEditState, setPendingEditState] = useState<{
     segments: TranscriptionSegment[];
     speakers: Speaker[];
@@ -124,6 +126,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     setSpeakers,
     getSpeakerLabel,
     getFullTranscript,
+    performSearch,
     clearSearch,
   } = useTranscriptionStore();
 
@@ -149,6 +152,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   };
 
   const handleStartEditing = () => {
+    setShowSegmentValidation(false);
     setPendingEditState({
       segments: segments.map((segment) => ({ ...segment })),
       speakers: speakers.map((speaker) => ({ ...speaker })),
@@ -162,6 +166,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
       setSpeakers(pendingEditState.speakers);
     }
     setIsEditing(false);
+    setShowSegmentValidation(false);
     setPendingEditState(null);
   };
 
@@ -214,16 +219,13 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   const findActiveSegment = useCallback(
     (currentTime: number) => {
       if (!segments || segments.length === 0) return null;
-      for (let i = 0; i < segments.length; i++) {
-        const segment = segments[i];
-        const nextSegment = i < segments.length - 1 ? segments[i + 1] : null;
-        const segmentStart = segment.start / 1000;
-        const segmentEnd = nextSegment
-          ? nextSegment.start / 1000
-          : segment.end / 1000;
-        if (currentTime >= segmentStart && currentTime < segmentEnd) return i;
-      }
-      return null;
+      const activeIndex = segments.findIndex(
+        (segment) =>
+          currentTime >= segment.start / 1000 &&
+          currentTime < segment.end / 1000,
+      );
+      // Overlaps resolve to the first segment in the editor's visible order.
+      return activeIndex === -1 ? null : activeIndex;
     },
     [segments],
   );
@@ -231,10 +233,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   const handleTimeUpdate = useCallback(
     (currentTime: number) => {
       const newActiveSegment = findActiveSegment(currentTime);
-      if (
-        newActiveSegment !== null &&
-        newActiveSegment !== activeSegmentIndex
-      ) {
+      if (newActiveSegment !== activeSegmentIndex) {
         setActiveSegmentIndex(newActiveSegment);
       }
     },
@@ -244,6 +243,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   const rowVirtualizer = useVirtualizer({
     count: segments.length,
     getScrollElement: () => parentRef.current,
+    getItemKey: (index) => segments[index]?.id ?? `new-${index}`,
     estimateSize: () => 80,
     overscan: 10,
   });
@@ -360,6 +360,53 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     [segments, viewMode, rowVirtualizer],
   );
 
+  const handleAddSegment = () => {
+    const start = Math.max(0, segments.at(-1)?.end ?? 0);
+    const newIndex = segments.length;
+    setSegments([
+      ...segments,
+      {
+        id: null,
+        speakerIndex: null,
+        text: "",
+        start,
+        end: start + 1000,
+      },
+    ]);
+    performSearch();
+    window.requestAnimationFrame(() => {
+      rowVirtualizer.scrollToIndex(newIndex, { align: "end" });
+    });
+  };
+
+  const handleMoveSegment = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= segments.length) return;
+
+    const reordered = [...segments];
+    [reordered[index], reordered[targetIndex]] = [
+      reordered[targetIndex],
+      reordered[index],
+    ];
+    setSegments(reordered);
+    performSearch();
+    setActiveSegmentIndex((activeIndex) => {
+      if (activeIndex === index) return targetIndex;
+      if (activeIndex === targetIndex) return index;
+      return activeIndex;
+    });
+  };
+
+  const handleRemoveSegment = (index: number) => {
+    setSegments(segments.filter((_, segmentIndex) => segmentIndex !== index));
+    performSearch();
+    setActiveSegmentIndex((activeIndex) => {
+      if (activeIndex === index) return null;
+      if (activeIndex !== null && activeIndex > index) return activeIndex - 1;
+      return activeIndex;
+    });
+  };
+
   const handleCopyToClipboard = () => {
     const text = getFullTranscript();
     navigator.clipboard
@@ -377,19 +424,60 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   };
 
   const handleSaveChanges = () => {
+    const invalidSegmentIndex = segments.findIndex(
+      (segment) =>
+        !Number.isInteger(segment.start) ||
+        !Number.isInteger(segment.end) ||
+        segment.start < 0 ||
+        segment.end <= segment.start ||
+        segment.text.trim().length === 0,
+    );
+
+    if (invalidSegmentIndex !== -1) {
+      setShowSegmentValidation(true);
+      const invalidSegment = segments[invalidSegmentIndex];
+      const invalidField =
+        invalidSegment.start < 0
+          ? "start"
+          : invalidSegment.end <= invalidSegment.start
+            ? "end"
+            : invalidSegment.text.trim().length === 0
+              ? "text"
+              : "start";
+      const fieldId = `segment-${invalidSegmentIndex}-${invalidField}`;
+      rowVirtualizer.scrollToIndex(invalidSegmentIndex, { align: "center" });
+      window.requestAnimationFrame(() => {
+        document.getElementById(fieldId)?.focus();
+      });
+      toast.error(dict.view.messages.invalidSegment);
+      return;
+    }
+
     saveSegmentsMutation.mutate(
       {
         segments: segments.map((s) => ({
-          id: s.id,
+          ...(s.id ? { id: s.id } : {}),
           text: s.text,
+          startTime: s.start,
+          endTime: s.end,
           speakerIndex: s.speakerIndex,
         })),
         speakers: speakers,
       },
       {
-        onSuccess: () => {
+        onSuccess: (savedSegments) => {
+          setSegments(
+            savedSegments.map((segment) => ({
+              id: segment.id,
+              speakerIndex: segment.speakerIndex,
+              text: segment.text,
+              start: segment.startTime,
+              end: segment.endTime,
+            })),
+          );
           toast.success(dict.view.messages.saveSuccess);
           setIsEditing(false);
+          setShowSegmentValidation(false);
           setPendingEditState(null);
         },
         onError: (err) => {
@@ -757,6 +845,15 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
               {isEditing ? (
                 <>
                   <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8"
+                    onClick={handleAddSegment}
+                  >
+                    <Plus data-icon="inline-start" />
+                    {dict.view.actions.addSegment}
+                  </Button>
+                  <Button
                     variant="ghost"
                     size="sm"
                     className="h-8"
@@ -841,7 +938,18 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                           <Button
                             onClick={() => {
                               saveSegmentsMutation.mutate(
-                                { segments, speakers },
+                                {
+                                  segments: segments.map((segment) => ({
+                                    ...(segment.id
+                                      ? { id: segment.id }
+                                      : {}),
+                                    text: segment.text,
+                                    startTime: segment.start,
+                                    endTime: segment.end,
+                                    speakerIndex: segment.speakerIndex,
+                                  })),
+                                  speakers,
+                                },
                                 {
                                   onSuccess: () => {
                                     toast.success(
@@ -943,6 +1051,19 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                         isSpeakerDiarized={
                           transcriptionData?.isSpeakerDiarized ?? false
                         }
+                        labels={{
+                          text: dict.view.actions.segmentText,
+                          start: dict.view.actions.startTimestamp,
+                          end: dict.view.actions.endTimestamp,
+                          moveUp: dict.view.actions.moveSegmentUp,
+                          moveDown: dict.view.actions.moveSegmentDown,
+                          remove: dict.view.actions.removeSegment,
+                          invalidTime: dict.view.messages.invalidSegmentTime,
+                          invalidText: dict.view.messages.invalidSegmentText,
+                        }}
+                        showValidation={showSegmentValidation}
+                        canMoveUp={virtualRow.index > 0}
+                        canMoveDown={virtualRow.index < segments.length - 1}
                         onSegmentClick={handleSegmentClick}
                         onTextChange={(idx, val) =>
                           updateSegment(idx, "text", val)
@@ -950,6 +1071,11 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                         onSpeakerChange={(idx, val) =>
                           updateSegment(idx, "speakerIndex", val)
                         }
+                        onTimestampChange={(idx, field, val) =>
+                          updateSegment(idx, field, val)
+                        }
+                        onMove={handleMoveSegment}
+                        onRemove={handleRemoveSegment}
                       />
                     </div>
                   ))}

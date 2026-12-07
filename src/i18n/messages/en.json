@@ -398,7 +398,14 @@
       "share": "Share",
       "delete": "Delete",
       "manageSpeakers": "Manage Speakers",
-      "retranscribe": "Re-transcribe"
+      "retranscribe": "Re-transcribe",
+      "addSegment": "Add segment",
+      "segmentText": "Text",
+      "startTimestamp": "Start (s)",
+      "endTimestamp": "End (s)",
+      "moveSegmentUp": "Move segment up",
+      "moveSegmentDown": "Move segment down",
+      "removeSegment": "Remove segment"
     },
     "retranscribe": {
       "title": "Re-transcribe Options",
@@ -483,6 +490,9 @@
       "replacedAll": "Replaced {count} occurrences of \"{search}\" with \"{replace}\"",
       "saveSuccess": "Changes saved successfully",
       "saveError": "Failed to save changes",
+      "invalidSegmentTime": "Each segment must end after it starts, with timestamps at or after zero.",
+      "invalidSegment": "Each segment needs text and a valid time range.",
+      "invalidSegmentText": "Segment text cannot be empty.",
       "spellcheckLanguageUnsupported": "{language} is not supported for spellcheck yet.",
       "spellcheckUnsupported": "Spellcheck is not supported for the current language.",
       "confirmDelete": "Are you sure you want to delete this transcription?",

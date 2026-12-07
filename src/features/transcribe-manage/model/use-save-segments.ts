@@ -2,9 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Speaker } from "./use-transcription";
 
 export interface SegmentUpdate {
-  id: string;
+  id?: string;
   text: string;
-  speakerIndex?: number | null;
+  startTime: number;
+  endTime: number;
+  speakerIndex: number | null;
 }
 
 export interface SaveSegmentsPayload {
@@ -12,10 +14,14 @@ export interface SaveSegmentsPayload {
   speakers?: Speaker[];
 }
 
+export interface SavedSegment extends SegmentUpdate {
+  id: string;
+}
+
 async function saveSegments(
   id: string,
   payload: SaveSegmentsPayload
-): Promise<void> {
+): Promise<SavedSegment[]> {
   const res = await fetch(`/api/transcription/${id}/segments`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -25,6 +31,8 @@ async function saveSegments(
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error ?? "Failed to save segments");
   }
+  const body = await res.json();
+  return body.data as SavedSegment[];
 }
 
 export function useSaveSegments(transcriptionId: string) {

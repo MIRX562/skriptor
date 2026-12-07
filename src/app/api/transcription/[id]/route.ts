@@ -29,7 +29,7 @@ export async function GET(
       ),
       with: {
         segments: {
-          orderBy: [asc(segments.startTime)],
+          orderBy: [asc(segments.position)],
         },
       },
     });
