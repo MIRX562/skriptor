@@ -703,7 +703,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
         <CardContent className="space-y-4 p-4 sm:p-6">
           <div
             id="waveform-player"
-            data-tour-step="waveform-player"
             className="p-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 shadow-inner"
           >
             {audioUrl ? (
@@ -762,7 +761,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 trigger={
                   <Button
                     id="download-btn"
-                    data-tour-step="download-btn"
                     variant="ghost"
                     size="sm"
                     className="h-8 shrink-0 hover:bg-white dark:hover:bg-slate-950"
@@ -976,7 +974,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
 
                   <Button
                     id="edit-btn"
-                    data-tour-step="edit-btn"
                     variant="ghost"
                     size="sm"
                     className="h-8 hover:bg-white dark:hover:bg-slate-950"

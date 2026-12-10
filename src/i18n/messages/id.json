@@ -582,7 +582,8 @@
       "messages": {
         "loading": "Sedang membuat akun....",
         "success": "Akun berhasil dibuat",
-        "error": "Gagal membuat akun"
+        "error": "Gagal membuat akun",
+        "emailError": "Akun berhasil dibuat, tetapi email verifikasi gagal dikirim. Anda dapat mencoba mengirim ulang di halaman berikutnya."
       }
     },
     "forgotPassword": {
@@ -647,8 +648,11 @@
     "verifyEmail": {
       "title": "Verifikasi email Anda",
       "description": "Kami telah mengirimkan tautan verifikasi ke alamat email Anda. Silakan periksa kotak masuk Anda untuk melanjutkan.",
+      "sendFailedDescription": "Akun Anda berhasil dibuat, tetapi email verifikasi gagal dikirim. Silakan gunakan tombol di bawah untuk mencoba lagi.",
       "spamHint": "Jika Anda tidak melihat email tersebut, silakan periksa folder spam Anda.",
       "resend": "Kirim Ulang Email Verifikasi",
+      "resendSuccess": "Email verifikasi berhasil dikirim.",
+      "resendError": "Email verifikasi gagal dikirim. Silakan coba lagi.",
       "backToLogin": "Kembali ke masuk"
     },
     "emailVerified": {

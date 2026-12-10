@@ -13,7 +13,7 @@ export async function sendEmail({
   from?: string;
   react?: React.ReactElement;
 }): Promise<void> {
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from,
     to,
     subject,
@@ -22,5 +22,8 @@ export async function sendEmail({
 
   if (error) {
     throw new Error(`Failed to send email: ${error.message}`);
+  }
+  if (!data?.id) {
+    throw new Error("Resend did not confirm the email submission.");
   }
 }

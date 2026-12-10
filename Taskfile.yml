@@ -92,13 +92,13 @@ tasks:
     desc: Run the transcription worker
     dir: worker/worker
     cmds:
-      - uv run --project . --directory .. --locked python -m worker.main
+      - uv run --locked python -m worker.main
 
   worker:test:
     desc: Run worker tests (pass optional pytest arguments after --)
     dir: worker/worker
     cmds:
-      - uv run --project . --directory .. --locked --extra dev pytest tests {{.CLI_ARGS}}
+      - uv run --locked --extra dev pytest ../tests {{.CLI_ARGS}}
 
   benchmark:install:
     desc: Install benchmark dependencies in its own virtual environment

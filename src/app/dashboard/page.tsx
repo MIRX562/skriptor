@@ -5,7 +5,19 @@ import { DashboardSkeleton } from "@/features/transcribe-dashboard/ui/dashboard-
 import { getLocale } from "@/i18n/locale";
 import { getDictionary } from "@/i18n/dictionaries";
 
-export default async function Page({
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; view?: string }>;
+}) {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardPageContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DashboardPageContent({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; view?: string }>;
@@ -25,11 +37,7 @@ export default async function Page({
     redirect("/dashboard/manage");
   }
 
-  return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardContent />
-    </Suspense>
-  );
+  return <DashboardContent />;
 }
 
 async function DashboardContent() {

@@ -213,7 +213,6 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                 >
                   <FileInput
                     id="fileInput"
-                    data-tour-step="upload-dropzone"
                     className="outline-dashed outline-2 outline-slate-500 hover:outline-teal-600"
                   >
                     <div className="flex items-center justify-center flex-col p-8 w-full ">

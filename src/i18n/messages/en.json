@@ -582,7 +582,8 @@
       "messages": {
         "loading": "Creating account....",
         "success": "Account created successfully",
-        "error": "Failed to create account"
+        "error": "Failed to create account",
+        "emailError": "Your account was created, but the verification email could not be sent. You can try resending it on the next page."
       }
     },
     "forgotPassword": {
@@ -645,8 +646,11 @@
     "verifyEmail": {
       "title": "Verify your email",
       "description": "We've sent a verification link to your email address. Please check your inbox to continue.",
+      "sendFailedDescription": "Your account was created, but the verification email could not be sent. Please use the button below to try again.",
       "spamHint": "If you don't see the email, please check your spam folder.",
       "resend": "Resend Verification Email",
+      "resendSuccess": "Verification email sent.",
+      "resendError": "Could not send the verification email. Please try again.",
       "backToLogin": "Back to log in"
     },
     "emailVerified": {

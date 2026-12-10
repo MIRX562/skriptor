@@ -26,6 +26,7 @@ export function VerifyEmailView({ dict }: VerifyEmailViewProps) {
   const [isResending, setIsResending] = useState(false);
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
+  const emailSendFailed = searchParams.get("emailError") === "1";
   const verifyDict = dict.auth.verifyEmail;
 
   const handleResend = async () => {
@@ -36,14 +37,22 @@ export function VerifyEmailView({ dict }: VerifyEmailViewProps) {
 
     setIsResending(true);
     try {
-      await authClient.sendVerificationEmail({
+      const { data, error } = await authClient.sendVerificationEmail({
         email,
         callbackURL: window.location.origin + "/email-verified",
       });
-      toast.success(dict.auth.forgotPassword.messages.success);
+
+      if (error) {
+        throw error;
+      }
+      if (!data?.status) {
+        throw new Error("Verification email was not accepted.");
+      }
+
+      toast.success(verifyDict.resendSuccess);
     } catch (error) {
       console.error("Resend error:", error);
-      toast.error(dict.auth.signUp.messages.error);
+      toast.error(verifyDict.resendError);
     } finally {
       setIsResending(false);
     }
@@ -65,7 +74,9 @@ export function VerifyEmailView({ dict }: VerifyEmailViewProps) {
             {verifyDict.title}
           </CardTitle>
           <CardDescription className="text-base mt-2">
-            {verifyDict.description}
+            {emailSendFailed
+              ? verifyDict.sendFailedDescription
+              : verifyDict.description}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">

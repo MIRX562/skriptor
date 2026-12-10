@@ -1,0 +1,13 @@
+pyproject.toml
+./__init__.py
+./callback.py
+./config.py
+./main.py
+./modes.py
+./progress.py
+./transcriber.py
+skriptor_worker.egg-info/PKG-INFO
+skriptor_worker.egg-info/SOURCES.txt
+skriptor_worker.egg-info/dependency_links.txt
+skriptor_worker.egg-info/requires.txt
+skriptor_worker.egg-info/top_level.txt

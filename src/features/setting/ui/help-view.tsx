@@ -1,13 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useSettingsStore } from "@/features/setting/store/settings-store";
-import { FileText, Mail, MessageCircle, RotateCcw } from "lucide-react";
+import { FileText, Mail, MessageCircle } from "lucide-react";
 
 export default function HelpView() {
-  const { restartTour } = useSettingsStore();
   const faqs = [
     {
       question: "How do I upload larger files?",
@@ -26,10 +23,6 @@ export default function HelpView() {
     },
   ];
 
-  const handleRestartTour = (key: "dashboard" | "editor") => {
-    restartTour(key);
-  };
-
   return (
     <div className="p-6 md:p-8">
       <div className="mb-8">
@@ -39,34 +32,6 @@ export default function HelpView() {
         <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
           Find answers to common questions or get in touch with our team
         </p>
-      </div>
-
-      <div className="mb-8">
-        <Card className="bg-white dark:bg-slate-900/40 border-slate-200 dark:border-slate-800/50 rounded-3xl overflow-hidden shadow-sm">
-          <CardContent className="p-8">
-            <h3 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <RotateCcw className="h-5 w-5" /> Onboarding Tour
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-500 mb-6">
-              Re-watch the guided tour to refresh your knowledge of
-              Skriptor&rsquo;s key features.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Button
-                onClick={() => handleRestartTour("dashboard")}
-                className="w-full"
-              >
-                Dashboard Tour
-              </Button>
-              <Button
-                onClick={() => handleRestartTour("editor")}
-                className="w-full"
-              >
-                Editor Tour
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">

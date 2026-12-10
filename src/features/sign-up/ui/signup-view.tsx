@@ -24,7 +24,10 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 import { signUpEmailSchema } from "../model/schema";
-import { signUpEmail } from "../model/query";
+import {
+  signUpEmail,
+  VerificationEmailSendError,
+} from "../model/query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInGoogle } from "@/features/sign-in/model/query";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -37,6 +40,11 @@ interface SignUpPageProps {
 export default function SignUpPage({ dict }: SignUpPageProps) {
   const form = useForm<z.infer<typeof signUpEmailSchema>>({
     resolver: zodResolver(signUpEmailSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+    },
   });
 
   const router = useRouter();
@@ -47,7 +55,10 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
     const signUpPromise = signUpEmail(values);
     toast.promise(signUpPromise, {
       loading: dict.auth.signUp.messages.loading,
-      error: dict.auth.signUp.messages.error,
+      error: (error) =>
+        error instanceof VerificationEmailSendError
+          ? dict.auth.signUp.messages.emailError
+          : dict.auth.signUp.messages.error,
       success: dict.auth.signUp.messages.success,
     });
 
@@ -55,6 +66,12 @@ export default function SignUpPage({ dict }: SignUpPageProps) {
       await signUpPromise;
       router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
     } catch (error) {
+      if (error instanceof VerificationEmailSendError) {
+        router.push(
+          `/verify-email?email=${encodeURIComponent(values.email)}&emailError=1`,
+        );
+        return;
+      }
       console.error("Sign-up failed:", error);
     }
   }
