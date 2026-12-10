@@ -275,7 +275,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                       variant="outline"
                       role="combobox"
                       className={cn(
-                        "w-[200px] justify-between",
+                        "w-50 justify-between",
                         !field.value && "text-muted-foreground"
                       )}
                     >
@@ -288,7 +288,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0">
+                <PopoverContent className="w-50 p-0">
                   <Command>
                     <CommandInput placeholder={dict.transcribe.form.language.searchPlaceholder} />
                     <CommandList>
@@ -340,13 +340,13 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                 >
                   <div>
                     <RadioGroupItem
-                      value="small"
+                      value="fast"
                       id="small"
                       className="peer sr-only"
                     />
                     <Label
                       htmlFor="small"
-                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
+                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 has-data-[state=checked]:border-teal-600 dark:has-data-[state=checked]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">🚀</span>
                       <span className="font-medium">                      {dict.transcribe.form.mode.fast.label}</span>
@@ -364,7 +364,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                     />
                     <Label
                       htmlFor="balanced"
-                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
+                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 has-data-[state=checked]:border-teal-600 dark:has-data-[state=checked]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">⚖️</span>
                       <span className="font-medium">{dict.transcribe.form.mode.balanced.label}</span>
@@ -382,7 +382,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                     />
                     <Label
                       htmlFor="accurate"
-                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 [&:has([data-state=checked])]:border-teal-600 dark:[&:has([data-state=checked])]:border-teal-400 cursor-pointer"
+                      className="flex flex-col items-center justify-center h-24 rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-teal-600 dark:peer-data-[state=checked]:border-teal-400 has-data-[state=checked]:border-teal-600 dark:has-data-[state=checked]:border-teal-400 cursor-pointer"
                     >
                       <span className="text-2xl mb-1">✨</span>
                       <span className="font-medium">{dict.transcribe.form.mode.accurate.label}</span>
@@ -432,7 +432,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
               <FormItem>
                 <FormLabel>{dict.transcribe.form.speakers.label}</FormLabel>
                 <FormControl>
-                  <div className="flex items-center space-x-2 w-[200px]">
+                  <div className="flex items-center space-x-2 w-50">
                     <Button
                       type="button"
                       variant="outline"
@@ -450,7 +450,7 @@ export default function TranscriptionUploadForm({ dict }: { dict: Dictionary }) 
                       placeholder="2"
                       type=""
                       min={1}
-                      className="text-center w-[80px]"
+                      className="text-center w-20"
                       {...field}
                       value={field.value}
                       onChange={(e) => {

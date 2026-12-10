@@ -1,30 +1,7 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback, memo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
-import {
-  ArrowLeft,
-  Clock,
-  Download,
-  Pencil,
-  Save,
-  Trash2,
-  FileText,
-  ChevronDown,
-  Search,
-  LayoutList,
-  Type,
-  Users,
-  RefreshCcw,
-  SpellCheck,
-  AlertCircle,
-  Plus,
-} from "lucide-react";
-import { AnimatePresence } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -34,34 +11,54 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Clock,
+  Download,
+  FileText,
+  LayoutList,
+  Pencil,
+  Plus,
+  RefreshCcw,
+  Save,
+  Search,
+  Trash2,
+  Type,
+  Users,
+} from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { useTranscriptionStore } from "../store/transcription-view-store";
-import { useTranscription } from "../model/use-transcription";
+import {
+  isRtlLanguage,
+  languages as supportedLanguages,
+} from "@/features/transcibe-upload/const/supported-languages";
+import { type Dictionary } from "@/i18n/dictionaries";
+import { cn } from "@/lib/utils";
 import { useDeleteTranscription } from "../model/use-delete-transcription";
 import { useRetryTranscription } from "../model/use-retry-transcription";
 import { useSaveSegments } from "../model/use-save-segments";
-import { isRtlLanguage, languages as supportedLanguages } from "@/features/transcibe-upload/const/supported-languages";
-import { cn } from "@/lib/utils";
-import { WaveformPlayer, type WaveformPlayerRef } from "./waveform-player";
+import type { Speaker } from "../model/use-transcription";
+import { useTranscription } from "../model/use-transcription";
 import { useTranscriptionProgress } from "../model/use-transcription-progress";
-import { SegmentRow } from "./segment-row";
+import type { TranscriptionSegment } from "../store/transcription-view-store";
+import { useTranscriptionStore } from "../store/transcription-view-store";
 import { DownloadOptions } from "./DownloadOptions";
-import { SearchControls } from "./search-controls";
 import { FloatingToolbar } from "./floating-toolbar";
 import { RetranscribeDialog } from "./RetranscribeDialog";
-import { type Dictionary } from "@/i18n/dictionaries";
-import { useSettingsStore } from "@/features/setting/store/settings-store";
-import { useSpellcheckStore } from "../store/spellcheck-store";
-import type { TranscriptionSegment } from "../store/transcription-view-store";
-import type { Speaker } from "../model/use-transcription";
-import { SpellcheckHighlighter } from "./spellcheck-highlighter";
-import { SpellcheckReview } from "./spellcheck-review";
+import { SearchControls } from "./search-controls";
+import { SearchHighlighter } from "./search-highlighter";
+import { SegmentRow } from "./segment-row";
+import { WaveformPlayer, type WaveformPlayerRef } from "./waveform-player";
 
 interface TranscriptionViewProps {
   id: string;
@@ -76,7 +73,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   );
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [isSpellcheckReviewOpen, setIsSpellcheckReviewOpen] = useState(false);
   const [showSegmentValidation, setShowSegmentValidation] = useState(false);
   const [pendingEditState, setPendingEditState] = useState<{
     segments: TranscriptionSegment[];
@@ -130,20 +126,14 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     clearSearch,
   } = useTranscriptionStore();
 
-  const {
-    isEnabled: isSpellcheckEnabled,
-    isSupported: isSpellcheckSupported,
-    toggleEnabled: toggleSpellcheck,
-    isLoading: isSpellcheckLoading,
-    setLanguage: setSpellcheckLanguage,
-  } = useSpellcheckStore();
-
   const [isSpeakerDialogOpen, setIsSpeakerDialogOpen] = useState(false);
 
   const transcriptionLanguageLabel = transcriptionData?.language
-    ? supportedLanguages.find(
-        (language) => language.value.toLowerCase() === transcriptionData.language.toLowerCase(),
-      )?.label ?? transcriptionData.language
+    ? (supportedLanguages.find(
+      (language) =>
+        language.value.toLowerCase() ===
+        transcriptionData.language.toLowerCase(),
+    )?.label ?? transcriptionData.language)
     : null;
 
   const handleBack = () => {
@@ -168,27 +158,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
     setShowSegmentValidation(false);
     setPendingEditState(null);
   };
-
-  const handleToggleSpellcheck = () => {
-    if (!isSpellcheckSupported) {
-      const message = transcriptionLanguageLabel
-        ? dict.view.messages.spellcheckLanguageUnsupported.replace(
-            "{language}",
-            transcriptionLanguageLabel,
-          )
-        : dict.view.messages.spellcheckUnsupported;
-      toast.error(message);
-      return;
-    }
-    toggleSpellcheck();
-  };
-
-  // Set spellcheck language when transcriptionData is loaded
-  useEffect(() => {
-    if (transcriptionData?.language) {
-      setSpellcheckLanguage(transcriptionData.language);
-    }
-  }, [transcriptionData?.language, setSpellcheckLanguage]);
 
   // Hydrate Zustand store when TanStack Query resolves
   useEffect(() => {
@@ -331,28 +300,6 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
       }
     }
   };
-
-  const handleGoToSegment = useCallback(
-    (index: number) => {
-      const segment = segments[index];
-      if (segment && audioPlayerRef.current) {
-        audioPlayerRef.current.jumpToTime(segment.start / 1000);
-        if (viewMode === "segments") {
-          rowVirtualizer.scrollToIndex(index, {
-            align: "center",
-            behavior: "smooth",
-          });
-        } else if (viewMode === "fulltext") {
-          const element = document.getElementById(`read-segment-${index}`);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }
-        setActiveSegmentIndex(index);
-      }
-    },
-    [segments, viewMode, rowVirtualizer],
-  );
 
   const handleAddSegment = () => {
     const start = Math.max(0, segments.at(-1)?.end ?? 0);
@@ -510,7 +457,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
       onSuccess: () => {
         toast.success(
           dict.manage?.messages?.retrySuccess ||
-            "Transcription queued for retry",
+          "Transcription queued for retry",
         );
       },
       onError: (err) => {
@@ -518,7 +465,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
           err instanceof Error
             ? err.message
             : dict.manage?.messages?.retryError ||
-                "Failed to retry transcription",
+            "Failed to retry transcription",
         );
       },
     });
@@ -570,7 +517,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
   const currentStatus = isCompletedInDb
     ? metadata.status
     : liveProgress?.status === "pending" ||
-        liveProgress?.status === "processing"
+      liveProgress?.status === "processing"
       ? "in_progress"
       : metadata.status;
 
@@ -722,7 +669,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
           </div>
 
           <div className="flex items-center justify-center">
-            <div className="flex items-center gap-2 bg-slate-100/80 dark:bg-slate-900/80 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar max-w-full">
+            <div className="flex w-full max-w-full flex-wrap items-center justify-center gap-2 bg-slate-100/80 p-1.5 shadow-sm dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 md:w-auto md:flex-nowrap md:justify-start md:overflow-x-auto md:no-scrollbar">
               <Tabs
                 value={viewMode}
                 onValueChange={(v) => setViewMode(v as "segments" | "fulltext")}
@@ -734,23 +681,19 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                     className="text-xs h-7 px-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:text-teal-600 dark:data-[state=active]:text-teal-400 shadow-none data-[state=active]:shadow-sm"
                   >
                     <LayoutList className="h-3.5 w-3.5 md:mr-2" />
-                    <span className="hidden md:inline">
-                      {dict.view.tabs.transcript}
-                    </span>
+                    {dict.view.tabs.transcript}
                   </TabsTrigger>
                   <TabsTrigger
                     value="fulltext"
                     className="text-xs h-7 px-3 data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:text-teal-600 dark:data-[state=active]:text-teal-400 shadow-none data-[state=active]:shadow-sm"
                   >
                     <Type className="h-3.5 w-3.5 md:mr-2" />
-                    <span className="hidden md:inline">
-                      {dict.view.tabs.readMode || "Read Mode"}
-                    </span>
+                    {dict.view.tabs.readMode || "Read Mode"}
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
 
-              <div className="w-[1px] h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
+              <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
 
               <DownloadOptions
                 metadata={metadata}
@@ -774,6 +717,8 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 }
               />
 
+              <div className="w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
+
               <Button
                 id="search-btn"
                 variant="ghost"
@@ -781,7 +726,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 className={cn(
                   "h-8 shrink-0 hover:bg-white dark:hover:bg-slate-950",
                   showSearch &&
-                    "bg-white text-teal-600 dark:bg-slate-950 dark:text-teal-400 shadow-sm",
+                  "bg-white text-teal-600 dark:bg-slate-950 dark:text-teal-400 shadow-sm",
                 )}
                 onClick={() => {
                   if (showSearch) {
@@ -796,43 +741,9 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 </span>
               </Button>
 
-              <div className="w-[1px] h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
+              <div className="hidden w-px h-4 bg-slate-300 dark:bg-slate-700 mx-1 md:block" />
 
-              <Button
-                id="spellcheck-btn"
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  "h-8 shrink-0 hover:bg-white dark:hover:bg-slate-950",
-                  isSpellcheckEnabled &&
-                    "bg-white text-teal-600 dark:bg-slate-950 dark:text-teal-400 shadow-sm",
-                )}
-                onClick={handleToggleSpellcheck}
-                disabled={isSpellcheckLoading}
-              >
-                <SpellCheck
-                  className={cn(
-                    "h-4 w-4 md:mr-2",
-                    isSpellcheckLoading && "animate-pulse",
-                  )}
-                />
-                <span className="hidden md:inline">Spellcheck</span>
-              </Button>
-
-              {isSpellcheckEnabled && (
-                <Button
-                  id="review-errors-btn"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 shrink-0 hover:bg-white dark:hover:bg-slate-950 text-teal-600 dark:text-teal-400 font-medium"
-                  onClick={() => setIsSpellcheckReviewOpen(true)}
-                >
-                  <AlertCircle className="h-4 w-4 md:mr-2" />
-                  <span className="hidden md:inline">Review Errors</span>
-                </Button>
-              )}
-
-              <div className="w-[1px] h-4 bg-slate-300 dark:bg-slate-700 mx-1" />
+              <div aria-hidden="true" className="basis-full md:hidden" />
 
               {isEditing ? (
                 <>
@@ -846,24 +757,24 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                     {dict.view.actions.addSegment}
                   </Button>
                   <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8"
-                    onClick={handleCancelEditing}
-                  >
-                    {dict.view.actions.cancel}
-                  </Button>
-                  <Button
                     variant="default"
                     size="sm"
                     className="h-8 bg-teal-600 hover:bg-teal-700 text-white"
                     onClick={handleSaveChanges}
                     disabled={saveSegmentsMutation.isPending}
                   >
-                    <Save className="h-4 w-4 md:mr-2" />
+                    <Save className="h-4 w-4" />
                     <span className="hidden md:inline">
                       {dict.view.actions.save}
                     </span>
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="h-8"
+                    onClick={handleCancelEditing}
+                  >
+                    {dict.view.actions.cancel}
                   </Button>
                 </>
               ) : (
@@ -885,7 +796,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                           </span>
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="sm:max-w-[425px]">
+                      <DialogContent className="sm:max-w-106.25">
                         <DialogHeader>
                           <DialogTitle>
                             {dict.view.manageSpeakers.title}
@@ -932,9 +843,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                               saveSegmentsMutation.mutate(
                                 {
                                   segments: segments.map((segment) => ({
-                                    ...(segment.id
-                                      ? { id: segment.id }
-                                      : {}),
+                                    ...(segment.id ? { id: segment.id } : {}),
                                     text: segment.text,
                                     startTime: segment.start,
                                     endTime: segment.end,
@@ -994,7 +903,11 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
 
           <AnimatePresence>
             {showSearch && (
-              <SearchControls dict={dict} language={transcriptionData?.language} onClose={handleSearchClose} />
+              <SearchControls
+                dict={dict}
+                language={transcriptionData?.language}
+                onClose={handleSearchClose}
+              />
             )}
           </AnimatePresence>
 
@@ -1003,7 +916,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
               <div
                 id="segments-container"
                 ref={parentRef}
-                className="h-[400px] sm:h-[600px] overflow-auto border border-slate-200 dark:border-slate-800 rounded-xl relative bg-white dark:bg-slate-950/50 shadow-inner"
+                className="h-100 sm:h-150 overflow-auto border border-slate-200 dark:border-slate-800 rounded-xl relative bg-white dark:bg-slate-950/50 shadow-inner"
               >
                 <div
                   style={{
@@ -1073,7 +986,7 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                 </div>
               </div>
             ) : (
-              <ScrollArea className="h-[400px] sm:h-[600px] border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950/50 shadow-inner">
+              <ScrollArea className="h-100 sm:h-150 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950/50 shadow-inner">
                 <div className="p-4 sm:p-8 prose prose-slate dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:my-0">
                   {segments.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-2">
@@ -1083,56 +996,74 @@ export function TranscriptionView({ id, dict }: TranscriptionViewProps) {
                   ) : (
                     <div className="space-y-6">
                       {segments
-                        .reduce((acc: { speakerIndex: number; segments: ((typeof segments)[number] & { index?: number })[] }[], s: (typeof segments)[number] & { index?: number }, i: number) => {
-                          const prev = i > 0 ? segments[i - 1] : null;
-                          const showSpeaker =
-                            !prev || prev.speakerIndex !== s.speakerIndex;
+                        .reduce(
+                          (
+                            acc: {
+                              speakerIndex: number;
+                              segments: ((typeof segments)[number] & {
+                                index?: number;
+                              })[];
+                            }[],
+                            s: (typeof segments)[number] & { index?: number },
+                            i: number,
+                          ) => {
+                            const prev = i > 0 ? segments[i - 1] : null;
+                            const showSpeaker =
+                              !prev || prev.speakerIndex !== s.speakerIndex;
 
-                          if (showSpeaker || acc.length === 0) {
-                            acc.push({
-speakerIndex: s.speakerIndex ?? 0,
-                              segments: [{ ...s, index: i }],
-                            });
-                          } else {
-                            acc[acc.length - 1].segments.push({
-                              ...s,
-                              index: i,
-                            });
-                          }
-                          return acc;
-                        }, [])
+                            if (showSpeaker || acc.length === 0) {
+                              acc.push({
+                                speakerIndex: s.speakerIndex ?? 0,
+                                segments: [{ ...s, index: i }],
+                              });
+                            } else {
+                              acc[acc.length - 1].segments.push({
+                                ...s,
+                                index: i,
+                              });
+                            }
+                            return acc;
+                          },
+                          [],
+                        )
                         .map((group, groupIdx) => (
                           <div key={groupIdx} className="space-y-2">
                             <span className="block font-bold text-teal-600 dark:text-teal-400 text-[10px] uppercase tracking-widest mb-1">
                               {getSpeakerLabel(group.speakerIndex) || "Unknown"}
                             </span>
                             <p className="text-base sm:text-lg text-justify leading-relaxed">
-                              {group.segments.map((s: (typeof segments)[number] & { index?: number }) => (
-                                <span key={s.id}>
-                                  <span
-                                    id={`read-segment-${s.index}`}
-                                    onClick={() => handleSegmentClick(s.index ?? 0)}
-                                    className={cn(
-                                      "cursor-pointer transition-all duration-300 rounded px-1 -mx-1 inline",
-                                      activeSegmentIndex === s.index
-                                        ? "bg-teal-200/50 dark:bg-teal-700/40 text-foreground font-semibold ring-1 ring-teal-400/30 dark:ring-teal-500/30 shadow-[0_0_15px_rgba(13,148,136,0.15)] z-10"
-                                        : "hover:bg-slate-100 dark:hover:bg-slate-800 text-foreground/80 hover:text-foreground",
-                                    )}
-                                  >
-                                    <SpellcheckHighlighter
-                                      text={s.text}
-                                      segmentIndex={s.index ?? 0}
-                                      searchTerm={searchTerm}
-                                      isCurrentSearchMatch={
-                                        searchResults[currentResultIndex] ===
-                                        s.index
+                              {group.segments.map(
+                                (
+                                  s: (typeof segments)[number] & {
+                                    index?: number;
+                                  },
+                                ) => (
+                                  <span key={s.id}>
+                                    <span
+                                      id={`read-segment-${s.index}`}
+                                      onClick={() =>
+                                        handleSegmentClick(s.index ?? 0)
                                       }
-                                      showSearch={showSearch}
-                                      isActive={activeSegmentIndex === s.index}
-                                    />
-                                  </span>{" "}
-                                </span>
-                              ))}
+                                      className={cn(
+                                        "cursor-pointer transition-all duration-300 rounded px-1 -mx-1 inline",
+                                        activeSegmentIndex === s.index
+                                          ? "bg-teal-200/50 dark:bg-teal-700/40 text-foreground font-semibold ring-1 ring-teal-400/30 dark:ring-teal-500/30 shadow-[0_0_15px_rgba(13,148,136,0.15)] z-10"
+                                          : "hover:bg-slate-100 dark:hover:bg-slate-800 text-foreground/80 hover:text-foreground",
+                                      )}
+                                    >
+                                      <SearchHighlighter
+                                        text={s.text}
+                                        searchTerm={searchTerm}
+                                        isCurrentSearchMatch={
+                                          searchResults[currentResultIndex] ===
+                                          s.index
+                                        }
+                                        showSearch={showSearch}
+                                      />
+                                    </span>{" "}
+                                  </span>
+                                ),
+                              )}
                             </p>
                           </div>
                         ))}
@@ -1146,13 +1077,6 @@ speakerIndex: s.speakerIndex ?? 0,
       </Card>
 
       <FloatingToolbar containerRef={contentRef} dict={dict} />
-
-      <SpellcheckReview
-        isOpen={isSpellcheckReviewOpen}
-        onClose={() => setIsSpellcheckReviewOpen(false)}
-        onGoToSegment={handleGoToSegment}
-        dict={dict}
-      />
     </div>
   );
 }

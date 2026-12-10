@@ -7,6 +7,7 @@ import ResetPasswordEmail from "@/features/reset-password/ui/reset-password-emai
 import { redis } from "./redis";
 import { account, session, user, verification } from "@/db/schema";
 import { nextCookies } from "better-auth/next-js";
+import { deleteUserData } from "./account-deletion";
 
 export const auth = betterAuth({
   appName: "Skriptor",
@@ -86,6 +87,14 @@ export const auth = betterAuth({
           baseUrl: process.env.BETTER_AUTH_URL,
         }),
       });
+    },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (accountUser) => {
+        await deleteUserData(accountUser.id, accountUser.email);
+      },
     },
   },
   socialProviders: {

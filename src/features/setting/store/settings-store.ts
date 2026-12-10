@@ -9,7 +9,6 @@ export interface UserSettingsData {
   defaultSpeakerIdentification: boolean;
   defaultTranscriptionMode: string;
   preferences: {
-    customDictionary?: string[];
     [key: string]: unknown;
   };
 }

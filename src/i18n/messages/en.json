@@ -493,8 +493,6 @@
       "invalidSegmentTime": "Each segment must end after it starts, with timestamps at or after zero.",
       "invalidSegment": "Each segment needs text and a valid time range.",
       "invalidSegmentText": "Segment text cannot be empty.",
-      "spellcheckLanguageUnsupported": "{language} is not supported for spellcheck yet.",
-      "spellcheckUnsupported": "Spellcheck is not supported for the current language.",
       "confirmDelete": "Are you sure you want to delete this transcription?",
       "confirmDeleteDescription": "This action cannot be undone. All audio and segments will be permanently removed.",
       "deleteSuccess": "Transcription deleted"

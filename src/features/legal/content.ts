@@ -44,7 +44,7 @@ export const publicContent: Record<
     },
     terms: {
       title: "Terms of Service",
-      lastUpdated: "Last updated: December 8, 2026",
+      lastUpdated: "Last updated: December 10, 2026",
       intro:
         "These terms describe your use of Skriptor, a service for uploading audio, generating machine-assisted transcripts, and editing or exporting those transcripts. By using Skriptor, you agree to these terms.",
       sections: [
@@ -77,7 +77,7 @@ export const publicContent: Record<
           heading: "Content deletion and account requests",
           paragraphs: [
             "You can delete individual transcriptions from the application. This removes the transcription record and its segments and asks the configured object storage to delete the associated audio. If that storage request fails, the audio may remain until it is removed separately.",
-            "The application does not currently provide a working self-service account deletion flow. Contact support to request account or other personal-data deletion. The support address on this site is a temporary placeholder and must be replaced before launch.",
+            "You can permanently delete your account from Settings. This removes your account, linked sign-in records, preferences, transcriptions, segments, and associated audio from the application. Deletion may be paused while a transcription is processing or if stored audio cannot be removed; you can try again after the issue is resolved.",
           ],
         },
         {
@@ -92,7 +92,7 @@ export const publicContent: Record<
     },
     privacy: {
       title: "Privacy Policy",
-      lastUpdated: "Last updated: December 8, 2026",
+      lastUpdated: "Last updated: December 10, 2026",
       intro:
         "This notice describes how the current Skriptor application handles information when you create an account, upload audio, or use its transcription features. The support contact shown below is mock data and must be replaced before launch.",
       sections: [
@@ -129,13 +129,13 @@ export const publicContent: Record<
           heading: "Retention and deletion",
           paragraphs: [
             "The application has no automatic transcription-retention period configured. Transcription records and audio remain associated with your account until deleted or otherwise removed by the service operator.",
-            "Deleting a transcription removes its database record and segments and attempts to delete its audio object. The application logs storage-deletion failures, so audio deletion may not complete immediately. The application does not currently provide working self-service account deletion; contact support to request account deletion or another privacy action. The support address below is a temporary placeholder and will not reach Skriptor until replaced.",
+            "Deleting an account in Settings removes its account and authentication records, preferences, transcriptions, segments, associated audio objects, and queued transcription jobs. Deletion stops if a transcription is actively processing or stored audio cannot be removed, and you can retry it. Copies already exported or downloaded, browser-local pending uploads, and provider or infrastructure backups are not removed by this action and may remain under the relevant provider's retention policies.",
           ],
         },
         {
           heading: "Your choices and requests",
           paragraphs: [
-            "You can update profile details and preferences in the application and delete individual transcriptions. You may also contact support to request access, correction, or deletion of personal information, subject to applicable law and the service's ability to verify your request.",
+            "You can update profile details and preferences in the application, delete individual transcriptions, or delete your account from Settings. You may also contact support to request access, correction, or deletion of other personal information, subject to applicable law and the service's ability to verify your request.",
           ],
         },
       ],
@@ -160,7 +160,7 @@ export const publicContent: Record<
     },
     terms: {
       title: "Ketentuan Layanan",
-      lastUpdated: "Terakhir diperbarui: 8 Desember 2026",
+      lastUpdated: "Terakhir diperbarui: 10 Desember 2026",
       intro:
         "Ketentuan ini menjelaskan penggunaan Skriptor, layanan untuk mengunggah audio, membuat transkrip dengan bantuan model otomatis, serta mengedit atau mengekspor transkrip. Dengan menggunakan Skriptor, Anda menyetujui ketentuan ini.",
       sections: [
@@ -193,7 +193,7 @@ export const publicContent: Record<
           heading: "Penghapusan konten dan permintaan akun",
           paragraphs: [
             "Anda dapat menghapus transkripsi satu per satu dari aplikasi. Tindakan ini menghapus catatan transkripsi dan segmennya serta meminta penyimpanan objek yang dikonfigurasi untuk menghapus audio terkait. Jika permintaan penyimpanan gagal, audio mungkin masih tersimpan sampai dihapus secara terpisah.",
-            "Aplikasi saat ini belum menyediakan proses penghapusan akun mandiri yang berfungsi. Hubungi dukungan untuk meminta penghapusan akun atau data pribadi lainnya. Alamat dukungan di situs ini adalah placeholder sementara dan harus diganti sebelum peluncuran.",
+            "Anda dapat menghapus akun secara permanen dari Pengaturan. Tindakan ini menghapus akun, catatan masuk, preferensi, transkripsi, segmen, dan audio terkait dari aplikasi. Penghapusan dapat tertunda saat transkripsi sedang diproses atau audio tidak dapat dihapus; Anda dapat mencoba lagi setelah masalah teratasi.",
           ],
         },
         {
@@ -208,7 +208,7 @@ export const publicContent: Record<
     },
     privacy: {
       title: "Kebijakan Privasi",
-      lastUpdated: "Terakhir diperbarui: 8 Desember 2026",
+      lastUpdated: "Terakhir diperbarui: 10 Desember 2026",
       intro:
         "Pemberitahuan ini menjelaskan cara aplikasi Skriptor saat ini menangani informasi ketika Anda membuat akun, mengunggah audio, atau menggunakan fitur transkripsi. Kontak dukungan di bawah adalah data contoh dan harus diganti sebelum peluncuran.",
       sections: [
@@ -245,13 +245,13 @@ export const publicContent: Record<
           heading: "Penyimpanan dan penghapusan",
           paragraphs: [
             "Aplikasi belum mengonfigurasi masa retensi otomatis untuk transkripsi. Catatan transkripsi dan audio tetap terkait dengan akun Anda sampai dihapus atau dihapus oleh operator layanan.",
-            "Menghapus transkripsi menghapus catatan database dan segmennya serta mencoba menghapus objek audio. Aplikasi mencatat kegagalan penghapusan penyimpanan sehingga penghapusan audio mungkin tidak langsung selesai. Aplikasi saat ini belum menyediakan penghapusan akun mandiri yang berfungsi; hubungi dukungan untuk meminta penghapusan akun atau tindakan privasi lainnya. Alamat dukungan di bawah adalah placeholder sementara dan tidak akan menghubungi Skriptor sebelum diganti.",
+            "Menghapus akun dari Pengaturan menghapus catatan akun dan autentikasi, preferensi, transkripsi, segmen, objek audio terkait, dan pekerjaan transkripsi yang masih mengantre. Penghapusan dihentikan jika transkripsi sedang diproses atau audio tidak dapat dihapus, dan Anda dapat mencoba lagi. Salinan yang telah diekspor atau diunduh, unggahan sementara di browser, serta cadangan penyedia atau infrastruktur tidak dihapus oleh tindakan ini dan dapat tetap tersimpan sesuai kebijakan retensi penyedia terkait.",
           ],
         },
         {
           heading: "Pilihan dan permintaan Anda",
           paragraphs: [
-            "Anda dapat memperbarui detail profil dan preferensi di aplikasi serta menghapus transkripsi satu per satu. Anda juga dapat menghubungi dukungan untuk meminta akses, koreksi, atau penghapusan informasi pribadi, sesuai hukum yang berlaku dan kemampuan layanan untuk memverifikasi permintaan Anda.",
+            "Anda dapat memperbarui detail profil dan preferensi di aplikasi, menghapus transkripsi satu per satu, atau menghapus akun dari Pengaturan. Anda juga dapat menghubungi dukungan untuk meminta akses, koreksi, atau penghapusan informasi pribadi lainnya, sesuai hukum yang berlaku dan kemampuan layanan untuk memverifikasi permintaan Anda.",
           ],
         },
       ],

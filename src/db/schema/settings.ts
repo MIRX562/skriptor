@@ -16,7 +16,7 @@ export const themes = pgEnum("themes", ["light", "dark", "system"]);
 export const userSettings = pgTable("user_settings", {
   id: uuid("id").primaryKey(),
   userId: text("user_id")
-    .references(() => user.id)
+    .references(() => user.id, { onDelete: "cascade" })
     .notNull()
     .unique(),
   theme: themes().default("system"),

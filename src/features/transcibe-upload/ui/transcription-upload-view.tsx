@@ -1,7 +1,5 @@
 "use client";
 
-import type React from "react";
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -10,12 +8,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
 
-import { motion } from "framer-motion";
 
-import TranscriptionUploadForm from "./transcription-upload-form";
-import TranscriptionRecordForm from "./transcription-record-form";
 import { type Dictionary } from "@/i18n/dictionaries";
+import TranscriptionRecordForm from "./transcription-record-form";
+import TranscriptionUploadForm from "./transcription-upload-form";
 
 export function TranscriptionUpload({ dict }: { dict: Dictionary }) {
   const [activeTab, setActiveTab] = useState("upload");
@@ -24,9 +22,7 @@ export function TranscriptionUpload({ dict }: { dict: Dictionary }) {
     <Card className="max-w-2xl mx-auto md:border-slate-200 md:dark:border-slate-800 md:shadow-md md:rounded-xl rounded-none border-0 shadow-none bg-slate-50/50 dark:bg-slate-900/50 md:bg-card">
       <CardHeader>
         <CardTitle>{dict.transcribe.title}</CardTitle>
-        <CardDescription>
-          {dict.transcribe.description}
-        </CardDescription>
+        <CardDescription>{dict.transcribe.description}</CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs

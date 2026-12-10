@@ -24,7 +24,7 @@ import { isRtlLanguage } from "@/features/transcibe-upload/const/supported-langu
 import type { Speaker } from "../model/use-transcription";
 import type { TranscriptionSegment } from "../store/transcription-view-store";
 import { useTranscriptionStore } from "../store/transcription-view-store";
-import { SpellcheckHighlighter } from "./spellcheck-highlighter";
+import { SearchHighlighter } from "./search-highlighter";
 
 interface SegmentRowProps {
   segment: TranscriptionSegment;
@@ -105,14 +105,16 @@ export const SegmentRow = memo(function SegmentRow({
   const invalidTextId = `segment-${index}-text-error`;
 
   const rowClass = cn(
-    "group px-2 py-1.5 rounded-md transition-colors duration-150",
-    isActive
-      ? "bg-teal-50 dark:bg-teal-900/25 ring-1 ring-teal-200 dark:ring-teal-800"
-      : isCurrentSearchMatch
-        ? "bg-yellow-50 dark:bg-yellow-900/20 ring-1 ring-yellow-200 dark:ring-yellow-800"
-        : isSearchMatch
-          ? "bg-slate-50 dark:bg-slate-800/30"
-          : "hover:bg-slate-50 dark:hover:bg-slate-800/10",
+    "group relative overflow-hidden rounded-xl border-2 transition-all duration-200",
+    isEditing
+      ? "border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+      : isActive
+        ? "border-teal-500/40 bg-teal-50/70 shadow-md ring-1 ring-teal-500/10 dark:border-teal-400/30 dark:bg-teal-900/30"
+        : isCurrentSearchMatch
+          ? "border-yellow-500/50 bg-yellow-50/80 shadow-sm dark:border-yellow-400/40 dark:bg-yellow-900/30"
+          : isSearchMatch
+            ? "border-transparent bg-slate-50 dark:bg-slate-800/30"
+            : "border-transparent hover:border-slate-200/70 hover:bg-slate-50/80 dark:hover:border-slate-700 dark:hover:bg-slate-800/40",
   );
 
   return (
@@ -121,13 +123,7 @@ export const SegmentRow = memo(function SegmentRow({
         id={`segment-${index}`}
         dir={direction}
         className={cn(
-          "group relative overflow-hidden rounded-xl border-2 transition-all duration-300",
           rowClass,
-          isActive
-            ? "bg-teal-50/70 dark:bg-teal-900/30 border-teal-500/40 dark:border-teal-400/30 shadow-md ring-1 ring-teal-500/10"
-            : isCurrentSearchMatch
-              ? "bg-yellow-50/80 dark:bg-yellow-900/30 border-yellow-500/50 dark:border-yellow-400/40 shadow-sm"
-              : "bg-transparent border-transparent hover:bg-slate-50/80 dark:hover:bg-slate-800/40 hover:border-slate-200/50 dark:hover:border-slate-700/50",
           !isEditing && "cursor-pointer active:scale-[0.995]",
         )}
         onClick={() => !isEditing && onSegmentClick(index)}
@@ -138,20 +134,30 @@ export const SegmentRow = memo(function SegmentRow({
         {isCurrentSearchMatch && !isActive && (
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-yellow-500 dark:bg-yellow-600 shadow-[0_0_10px_rgba(234,179,8,0.5)]" />
         )}
-        <div className="flex flex-col gap-1 p-3 sm:flex-row sm:items-start sm:gap-4">
+        <div
+          className={cn(
+            "flex flex-col p-3 sm:flex-row sm:items-start sm:gap-4 sm:p-4",
+            isEditing ? "gap-4" : "gap-1",
+          )}
+        >
           <div
             className={cn(
               "flex shrink-0 items-center gap-2 sm:flex-col sm:items-start sm:gap-1",
-              isEditing ? "w-full sm:w-40" : "w-28",
+              isEditing ? "w-full sm:w-56" : "w-28",
             )}
           >
             {isEditing ? (
               <div className="w-full">
-                <FieldGroup className="grid grid-cols-2 gap-2">
+                <FieldGroup className="grid grid-cols-2 gap-3">
                   <Field data-invalid={showInvalidTime || undefined}>
-                    <FieldLabel htmlFor={`segment-${index}-start`}>
+                    <FieldLabel
+                      htmlFor={`segment-${index}-start`}
+                      className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    >
                       {labels.start}
-                      <span aria-hidden="true">*</span>
+                      <span className="ml-1 text-destructive" aria-hidden="true">
+                        *
+                      </span>
                     </FieldLabel>
                     <Input
                       id={`segment-${index}-start`}
@@ -164,7 +170,7 @@ export const SegmentRow = memo(function SegmentRow({
                       min="0"
                       step="0.001"
                       inputMode="decimal"
-                      className="h-8 px-2 font-mono text-xs"
+                      className="h-12 border-slate-300 bg-white px-3 font-mono text-base text-slate-950 shadow-sm focus-visible:border-teal-600 focus-visible:ring-teal-600/30 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 sm:h-10 sm:text-sm"
                       value={segment.start / 1000}
                       onChange={(event) =>
                         onTimestampChange(
@@ -176,9 +182,14 @@ export const SegmentRow = memo(function SegmentRow({
                     />
                   </Field>
                   <Field data-invalid={showInvalidTime || undefined}>
-                    <FieldLabel htmlFor={`segment-${index}-end`}>
+                    <FieldLabel
+                      htmlFor={`segment-${index}-end`}
+                      className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    >
                       {labels.end}
-                      <span aria-hidden="true">*</span>
+                      <span className="ml-1 text-destructive" aria-hidden="true">
+                        *
+                      </span>
                     </FieldLabel>
                     <Input
                       id={`segment-${index}-end`}
@@ -191,7 +202,7 @@ export const SegmentRow = memo(function SegmentRow({
                       min="0"
                       step="0.001"
                       inputMode="decimal"
-                      className="h-8 px-2 font-mono text-xs"
+                      className="h-12 border-slate-300 bg-white px-3 font-mono text-base text-slate-950 shadow-sm focus-visible:border-teal-600 focus-visible:ring-teal-600/30 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 sm:h-10 sm:text-sm"
                       value={segment.end / 1000}
                       onChange={(event) =>
                         onTimestampChange(
@@ -302,96 +313,100 @@ export const SegmentRow = memo(function SegmentRow({
             )}
           </div>
 
-          <div className="flex min-w-0 flex-1 items-start gap-2">
-            <div className="min-w-0 flex-1">
-              {isEditing ? (
-                <Field data-invalid={showInvalidText || undefined}>
-                  <FieldLabel htmlFor={`segment-${index}-text`}>
+          <div className="min-w-0 flex-1">
+            {isEditing ? (
+              <Field
+                data-invalid={showInvalidText || undefined}
+                className="gap-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel
+                    htmlFor={`segment-${index}-text`}
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
                     {labels.text}
-                    <span aria-hidden="true">*</span>
+                    <span className="ml-1 text-destructive" aria-hidden="true">
+                      *
+                    </span>
                   </FieldLabel>
-                  <textarea
-                    id={`segment-${index}-text`}
-                    value={segment.text}
-                    required
-                    aria-invalid={showInvalidText}
-                    aria-describedby={
-                      showInvalidText ? invalidTextId : undefined
-                    }
-                    onChange={(event) =>
-                      onTextChange(index, event.currentTarget.value)
-                    }
-                    rows={Math.max(1, Math.ceil(segment.text.length / 80))}
-                    className="w-full resize-none border-0 bg-transparent p-0 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus:ring-0 sm:text-base -mt-[1px]"
-                    placeholder="Enter segment text..."
-                    spellCheck
-                  />
-                  {showInvalidText && (
-                    <FieldDescription
-                      id={invalidTextId}
-                      aria-live="polite"
-                      className="text-destructive"
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-12 text-muted-foreground hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 sm:size-7"
+                      aria-label={labels.moveUp}
+                      title={labels.moveUp}
+                      disabled={!canMoveUp}
+                      onClick={() => onMove(index, -1)}
                     >
-                      {labels.invalidText}
-                    </FieldDescription>
-                  )}
-                </Field>
-              ) : (
-                <p
-                  className={cn(
-                    "text-sm leading-relaxed text-foreground transition-colors sm:text-base",
-                    isActive ? "font-medium" : "text-foreground/90",
-                  )}
-                >
-                  <SpellcheckHighlighter
-                    text={segment.text}
-                    segmentIndex={index}
-                    searchTerm={searchTerm}
-                    isCurrentSearchMatch={isCurrentSearchMatch}
-                    showSearch={showSearch}
-                    isActive={isActive}
-                  />
-                </p>
-              )}
-            </div>
-            {isEditing && (
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label={labels.moveUp}
-                  title={labels.moveUp}
-                  disabled={!canMoveUp}
-                  onClick={() => onMove(index, -1)}
-                >
-                  <ArrowUp />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7"
-                  aria-label={labels.moveDown}
-                  title={labels.moveDown}
-                  disabled={!canMoveDown}
-                  onClick={() => onMove(index, 1)}
-                >
-                  <ArrowDown />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 text-destructive hover:text-destructive"
-                  aria-label={labels.remove}
-                  title={labels.remove}
-                  onClick={() => onRemove(index)}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-12 text-muted-foreground hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 sm:size-7"
+                      aria-label={labels.moveDown}
+                      title={labels.moveDown}
+                      disabled={!canMoveDown}
+                      onClick={() => onMove(index, 1)}
+                    >
+                      <ArrowDown />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-12 text-destructive hover:bg-red-50 hover:text-destructive dark:hover:bg-red-950/40 sm:size-7"
+                      aria-label={labels.remove}
+                      title={labels.remove}
+                      onClick={() => onRemove(index)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </div>
+                <textarea
+                  id={`segment-${index}-text`}
+                  value={segment.text}
+                  required
+                  aria-invalid={showInvalidText}
+                  aria-describedby={
+                    showInvalidText ? invalidTextId : undefined
+                  }
+                  onChange={(event) =>
+                    onTextChange(index, event.currentTarget.value)
+                  }
+                  rows={Math.max(1, Math.ceil(segment.text.length / 80))}
+                  className="min-h-28 w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-base leading-6 text-slate-950 shadow-sm outline-none placeholder:text-slate-500 transition-colors focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/30 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+                  placeholder="Enter segment text..."
+                  spellCheck={false}
+                />
+                {showInvalidText && (
+                  <FieldDescription
+                    id={invalidTextId}
+                    aria-live="polite"
+                    className="text-destructive"
+                  >
+                    {labels.invalidText}
+                  </FieldDescription>
+                )}
+              </Field>
+            ) : (
+              <p
+                className={cn(
+                  "text-sm leading-relaxed text-foreground transition-colors sm:text-base",
+                  isActive ? "font-medium" : "text-foreground/90",
+                )}
+              >
+                <SearchHighlighter
+                  text={segment.text}
+                  searchTerm={searchTerm}
+                  isCurrentSearchMatch={isCurrentSearchMatch}
+                  showSearch={showSearch}
+                />
+              </p>
             )}
           </div>
         </div>

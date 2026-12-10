@@ -63,7 +63,7 @@ export function TranscriptionDashboard({ dict }: { dict: Dictionary }) {
     <div className="container mx-auto px-0 md:px-4 space-y-6">
       <h2 className="text-2xl md:text-3xl font-bold tracking-tight px-4 md:px-0">{dict.dashboard.title}</h2>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         {/* Total Transcriptions */}
         <Card className="md:border-slate-200 md:dark:border-slate-800 md:shadow-md md:rounded-xl rounded-none border-0 shadow-none bg-slate-50/50 dark:bg-slate-900/50 md:bg-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

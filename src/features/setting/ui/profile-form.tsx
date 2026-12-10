@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState, type FormEvent } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -16,9 +17,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { formatDate } from "@/lib/utils";
-import { supportEmail } from "@/features/legal/content";
 
 const formSchema = z.object({
   name: z.string().optional(),
@@ -28,6 +29,11 @@ const formSchema = z.object({
 export function ProfileForm() {
   const { data: session } = authClient.useSession();
   const user = session?.user;
+  const deletionDialogRef = useRef<HTMLDialogElement>(null);
+  const [deletionConfirmation, setDeletionConfirmation] = useState("");
+  const [deletionPassword, setDeletionPassword] = useState("");
+  const [deletionError, setDeletionError] = useState<string | null>(null);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,6 +54,54 @@ export function ProfileForm() {
       });
     } catch (error) {
       console.error("Profile update error:", error);
+    }
+  }
+
+  function openDeletionDialog() {
+    setDeletionConfirmation("");
+    setDeletionPassword("");
+    setDeletionError(null);
+    deletionDialogRef.current?.showModal();
+  }
+
+  async function onDeleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (deletionConfirmation !== "DELETE") return;
+
+    setIsDeletingAccount(true);
+    setDeletionError(null);
+
+    try {
+      const { data, error } = await authClient.deleteUser(
+        deletionPassword ? { password: deletionPassword } : {},
+      );
+
+      if (error) {
+        const message = error.message || "Account deletion failed. Please try again.";
+        setDeletionError(message);
+        toast.error(message);
+        return;
+      }
+
+      if (!data?.success || data.message !== "User deleted") {
+        const message =
+          "Account deletion was not completed. Please try again.";
+        setDeletionError(message);
+        toast.error(message);
+        return;
+      }
+
+      window.location.assign("/sign-in");
+    } catch (error) {
+      console.error("Account deletion failed:", error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Account deletion could not be completed. Please try again.";
+      setDeletionError(message);
+      toast.error(message);
+    } finally {
+      setIsDeletingAccount(false);
     }
   }
 
@@ -181,29 +235,145 @@ export function ProfileForm() {
         </div>
       </div>
 
-      <Card className="bg-red-50/30 dark:bg-red-950/10 border-red-100/50 dark:border-red-900/20 rounded-3xl overflow-hidden">
+      <Card className="border-red-300 bg-red-50/70 dark:border-red-900/60 dark:bg-red-950/20 rounded-3xl overflow-hidden">
         <CardContent className="p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                Account deletion
+              <h3 className="text-lg font-bold text-red-900 dark:text-red-200">
+                Danger zone: delete account
               </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Self-service account deletion is not currently available.
-                Contact support to request deletion. The address is a temporary
-                placeholder and must be replaced before launch.
+              <p className="text-sm text-red-900/80 dark:text-red-200/80">
+                Permanently delete your account, settings, transcriptions, and
+                uploaded audio. This action cannot be undone.
               </p>
             </div>
-            <Button asChild variant="outline" className="h-11 px-6 rounded-xl">
-              <a
-                href={`mailto:${supportEmail}?subject=${encodeURIComponent("Account deletion request")}`}
-              >
-                Request account deletion
-              </a>
+            <Button
+              type="button"
+              variant="destructive"
+              className="h-11 shrink-0 rounded-xl px-6"
+              onClick={openDeletionDialog}
+            >
+              Delete account
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      <dialog
+        ref={deletionDialogRef}
+        aria-labelledby="delete-account-title"
+        aria-describedby="delete-account-description"
+        onClose={() => {
+          if (!isDeletingAccount) {
+            setDeletionConfirmation("");
+            setDeletionPassword("");
+            setDeletionError(null);
+          }
+        }}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-red-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/60 dark:border-red-900 dark:bg-slate-950 dark:text-slate-100 [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain"
+      >
+        <div className="space-y-5 p-6">
+          <div className="space-y-2">
+            <h1
+              id="delete-account-title"
+              className="text-xl font-bold text-red-700 dark:text-red-300"
+            >
+              Delete your account permanently?
+            </h1>
+            <p
+              id="delete-account-description"
+              className="text-sm text-slate-600 dark:text-slate-300"
+            >
+              Your profile, settings, transcriptions, saved segments, and
+              uploaded audio will be deleted. You will be signed out, and this
+              cannot be undone.
+            </p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              If a transcription is still processing or audio storage is
+              unavailable, deletion will stop so you can try again.
+            </p>
+          </div>
+
+          <form
+            id="delete-account-form"
+            onSubmit={onDeleteAccount}
+            className="space-y-4"
+          >
+            <div className="space-y-2">
+              <Label htmlFor="delete-account-confirmation">
+                Type DELETE to confirm
+              </Label>
+              <Input
+                id="delete-account-confirmation"
+                name="confirmation"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={6}
+                required
+                value={deletionConfirmation}
+                onChange={(event) =>
+                  setDeletionConfirmation(event.currentTarget.value)
+                }
+                className="h-12 border-red-300 focus-visible:ring-red-500 dark:border-red-800"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="delete-account-password">
+                Current password (optional)
+              </Label>
+              <Input
+                id="delete-account-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                value={deletionPassword}
+                onChange={(event) =>
+                  setDeletionPassword(event.currentTarget.value)
+                }
+                className="h-12"
+              />
+              <p className="text-xs text-muted-foreground">
+                Enter it if you use email and password to sign in. Google users
+                can leave this blank; a recent sign-in is still required.
+              </p>
+            </div>
+          </form>
+
+          {deletionError && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {deletionError}
+            </p>
+          )}
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <form method="dialog">
+              <Button
+                type="submit"
+                value="cancel"
+                variant="outline"
+                autoFocus
+                disabled={isDeletingAccount}
+                className="h-11 w-full sm:w-auto"
+              >
+                Keep my account
+              </Button>
+            </form>
+            <Button
+              type="submit"
+              form="delete-account-form"
+              variant="destructive"
+              disabled={
+                isDeletingAccount || deletionConfirmation !== "DELETE"
+              }
+              className="h-11 w-full sm:w-auto"
+            >
+              {isDeletingAccount ? "Deleting account..." : "Delete permanently"}
+            </Button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }
