@@ -24,6 +24,7 @@ export function useTranscriptionProgress(
     const eventSource = new EventSource(
       `/api/transcription/${transcriptionId}/sse`
     );
+    let refetchTimeout: ReturnType<typeof setTimeout> | undefined;
 
     eventSource.onmessage = (event) => {
       try {
@@ -35,7 +36,7 @@ export function useTranscriptionProgress(
         if (data.status === "completed" || data.status === "error") {
           eventSource.close();
           // Wait a moment for backend to settle (e.g. database updates)
-          setTimeout(() => {
+          refetchTimeout = setTimeout(() => {
             queryClient.invalidateQueries({ queryKey: ["transcriptions"] });
             queryClient.invalidateQueries({
               queryKey: ["transcription", transcriptionId],
@@ -49,11 +50,12 @@ export function useTranscriptionProgress(
 
     eventSource.onerror = (err) => {
       console.error("SSE connection error:", err);
-      eventSource.close();
+      // EventSource reconnects automatically; keep it open for server restarts.
     };
 
     return () => {
       eventSource.close();
+      if (refetchTimeout) clearTimeout(refetchTimeout);
     };
   }, [transcriptionId, initialStatus, queryClient]);
 

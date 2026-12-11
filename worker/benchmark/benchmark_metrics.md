@@ -53,7 +53,7 @@ VRAM consumption comparisons and the "Accuracy vs. Speed Trade-off" Pareto-style
 A ranked list of the 20 files that caused the highest average error rates across all models.
 
 ### 6. 🔎 Transcription Comparison
-A side-by-side text viewer that highlights differences between the **Source (Ground Truth)** and the **Generated Text**. Includes a Switcher to compare different model outputs for the same file.
+Side-by-side panes compare the **Source (Ground Truth)** and the **Generated Text**. Word-level alignment keeps repeated words eligible as matches, highlighting removed source words and added generated words separately. Includes a switcher to compare different model outputs for the same file.
 
 ### 7. 📄 Detailed Data
 The raw data table containing every single metric for every transcription run. Fully searchable and sortable.

@@ -7,16 +7,19 @@ import { getDictionary } from "@/i18n/dictionaries";
 export default async function TranscriptionDetailPage(props: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await props.params;
-
   return (
     <Suspense fallback={<TranscriptionViewLoading />}>
-      <DetailContent id={id} />
+      <DetailContent params={props.params} />
     </Suspense>
   );
 }
 
-async function DetailContent({ id }: { id: string }) {
+async function DetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   const locale = await getLocale();
   const dict = await getDictionary(locale);
 

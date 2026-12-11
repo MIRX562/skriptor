@@ -1,7 +1,16 @@
+import { auth } from "@/lib/auth";
+import { db } from "@/db";
+import { transcriptions } from "@/db/schema";
 import { redis } from "@/lib/redis";
 import { NextRequest } from "next/server";
+import { and, eq } from "drizzle-orm";
 
-
+const sseHeaders = {
+  "Content-Type": "text/event-stream",
+  "Cache-Control": "no-cache, no-transform",
+  Connection: "keep-alive",
+  "X-Accel-Buffering": "no",
+};
 
 export async function GET(
   request: NextRequest,
@@ -9,83 +18,126 @@ export async function GET(
 ) {
   const { id: transcriptionId } = await params;
 
-  // Validate transcription ID
   if (!transcriptionId || typeof transcriptionId !== "string") {
     return new Response("Invalid transcription ID", { status: 400 });
   }
 
-  // Set up Server-Sent Events headers
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session?.user?.id) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const transcription = await db.query.transcriptions.findFirst({
+    columns: { status: true },
+    where: and(
+      eq(transcriptions.id, transcriptionId),
+      eq(transcriptions.userId, session.user.id),
+    ),
+  });
+  if (!transcription) {
+    return Response.json({ error: "Transcription not found" }, { status: 404 });
+  }
+
+  if (transcription.status === "completed" || transcription.status === "failed") {
+    const data = {
+      id: transcriptionId,
+      status: transcription.status === "failed" ? "error" : "completed",
+      progress: transcription.status === "failed" ? 0 : 100,
+      message:
+        transcription.status === "failed"
+          ? "Transcription failed"
+          : "Processing complete",
+    };
+    return new Response(`data: ${JSON.stringify(data)}\n\n`, {
+      headers: sseHeaders,
+    });
+  }
+
   const encoder = new TextEncoder();
+  let cancelStream: (closeController?: boolean) => void = () => {};
   const customReadable = new ReadableStream({
     async start(controller) {
       let isClosed = false;
+      let isInitializing = true;
+      const pendingMessages: string[] = [];
+      const channel = `transcription:progress:${transcriptionId}`;
+      const subscriber = redis.duplicate();
+      let keepAlive: ReturnType<typeof setInterval> | undefined;
 
-      const cleanup = () => {
+      const cleanup = (closeController = true) => {
         if (isClosed) return;
         isClosed = true;
+        if (keepAlive) clearInterval(keepAlive);
+        if (closeController) controller.close();
+        void subscriber
+          .unsubscribe(channel)
+          .then(() => subscriber.quit())
+          .catch((error) =>
+            console.error("Error closing SSE Redis subscriber:", error),
+          );
+      };
+      cancelStream = cleanup;
+
+      const sendMessage = (message: string) => {
+        if (isClosed || request.signal.aborted) return;
         try {
-          subscriber.unsubscribe();
-          subscriber.quit();
-          controller.close();
-        } catch (e) {
-          // Ignore errors during close/cleanup
+          controller.enqueue(encoder.encode(`data: ${message}\n\n`));
+          const data = JSON.parse(message);
+          if (data.status === "completed" || data.status === "error") {
+            cleanup();
+          }
+        } catch (error) {
+          console.error("Error processing SSE message:", error);
         }
       };
 
-      // Send initial status if available
-      try {
-        if (!request.signal.aborted) {
-          const initialStatus = await redis.get(
-            `transcription:progress:${transcriptionId}:last`
-          );
-          if (initialStatus && !isClosed && !request.signal.aborted) {
-            controller.enqueue(encoder.encode(`data: ${initialStatus}\n\n`));
-          }
+      const handleMessage = (_channel: string, message: string) => {
+        if (isClosed || request.signal.aborted) return;
+        if (isInitializing) {
+          pendingMessages.push(message);
+          return;
         }
-      } catch (err) {
-        console.error("Error getting initial status:", err);
-      }
+        sendMessage(message);
+      };
 
-      // Set up Redis subscription
-      const subscriber = redis.duplicate();
+      request.signal.addEventListener("abort", () => cleanup(), { once: true });
+      subscriber.on("message", handleMessage);
+      subscriber.on("error", (error) => {
+        console.error("SSE Redis subscriber error:", error);
+        cleanup();
+      });
 
       try {
-        await subscriber.subscribe(`transcription:progress:${transcriptionId}`);
+        await subscriber.subscribe(channel);
+        const initialStatus = await redis.get(
+          `transcription:progress:${transcriptionId}:last`
+        );
 
-        subscriber.on("message", (_channel, message) => {
-          if (isClosed || request.signal.aborted) return;
+        if (isClosed || request.signal.aborted) return;
+        if (initialStatus) sendMessage(initialStatus);
 
-          try {
-            // Send SSE message
-            controller.enqueue(encoder.encode(`data: ${message}\n\n`));
+        isInitializing = false;
+        for (const message of pendingMessages) {
+          sendMessage(message);
+          if (isClosed) return;
+        }
 
-            // Check if this is a completion message
-            const data = JSON.parse(message);
-            if (data.status === "completed" || data.status === "error") {
-              cleanup();
-            }
-          } catch (err) {
-            console.error("Error processing SSE message:", err);
+        keepAlive = setInterval(() => {
+          if (!isClosed && !request.signal.aborted) {
+            controller.enqueue(encoder.encode(": keepalive\n\n"));
           }
-        });
-      } catch (err) {
-        console.error("Error setting up Redis subscriber:", err);
+        }, 15_000);
+      } catch (error) {
+        console.error("Error setting up transcription SSE:", error);
         cleanup();
       }
-
-      // Handle client disconnect or stream closure
-      request.signal.addEventListener("abort", cleanup);
     },
     cancel() {
-      // Called if the stream is cancelled by the client
+      cancelStream(false);
     },
   });
 
   return new Response(customReadable, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-    },
+    headers: sseHeaders,
   });
 }

@@ -53,7 +53,7 @@ class Transcriber:
             audio = whisperx.load_audio(tmp.name)
             
             print("Starting transcription...")
-            result = model.transcribe(audio, batch_size=16, language=language if language != "default" else None)
+            result = model.transcribe(audio, batch_size=8, language=language if language != "default" else None)
             print(f"Transcription finished. Detected language: {result['language']}")
             
             # Capture language from result

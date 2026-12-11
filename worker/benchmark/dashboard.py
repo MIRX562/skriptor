@@ -6,6 +6,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime
 import io
+from html import escape
+
+from diff_utils import build_word_diff
 
 # Check for statsmodels (required for trendlines)
 HAS_STATSMODELS = False
@@ -502,7 +505,11 @@ with tab_comparison:
                             
                             with col_src:
                                 st.markdown("### 📄 Source Transcript")
-                                src_display = source_text if pd.notna(source_text) else "Empty source text"
+                                src_display = (
+                                    escape(str(source_text))
+                                    if pd.notna(source_text)
+                                    else "Empty source text"
+                                )
                                 st.markdown(
                                     f"""
                                     <div style="background-color: #000000; color: #ffffff; padding: 1.25rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; line-height: 1.6; border: 1px solid #333333; min-height: 250px; max-height: 450px; overflow-y: auto; white-space: pre-wrap;">{src_display}</div>
@@ -512,7 +519,11 @@ with tab_comparison:
                                 
                             with col_gen:
                                 st.markdown("### 🤖 Generated Transcript")
-                                gen_display = gen_text if pd.notna(gen_text) else "Empty generated text"
+                                gen_display = (
+                                    escape(str(gen_text))
+                                    if pd.notna(gen_text)
+                                    else "Empty generated text"
+                                )
                                 st.markdown(
                                     f"""
                                     <div style="background-color: #000000; color: #ffffff; padding: 1.25rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; line-height: 1.6; border: 1px solid #333333; min-height: 250px; max-height: 450px; overflow-y: auto; white-space: pre-wrap;">{gen_display}</div>
@@ -522,35 +533,33 @@ with tab_comparison:
                                 
                         with subtab_diff:
                             if pd.notna(source_text) and pd.notna(gen_text):
-                                import difflib
-                                
-                                def color_diff_html(ref, hyp):
-                                    ref_words = str(ref).split()
-                                    hyp_words = str(hyp).split()
-                                    
-                                    d = difflib.Differ()
-                                    diff = list(d.compare(ref_words, hyp_words))
-                                    
-                                    result = []
-                                    for word in diff:
-                                        if word.startswith('  '):
-                                            result.append(f"<span style='color: #ffffff;'>{word[2:]}</span>")
-                                        elif word.startswith('- '):
-                                            result.append(f"<span style='color: #ff5252; background-color: rgba(255, 82, 82, 0.15); text-decoration: line-through; padding: 1px 3px; border-radius: 3px;'>{word[2:]}</span>")
-                                        elif word.startswith('+ '):
-                                            result.append(f"<span style='color: #69f0ae; background-color: rgba(105, 240, 174, 0.15); font-weight: bold; padding: 1px 3px; border-radius: 3px;'>{word[2:]}</span>")
-                                    return " ".join(result)
-                                
-                                diff_html = color_diff_html(source_text, gen_text)
-                                st.markdown(
-                                    f"""
-                                    <div style="background-color: #000000; color: #ffffff; padding: 1.5rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; line-height: 1.8; border: 1px solid #333333; max-height: 500px; overflow-y: auto;">
-                                        {diff_html}
-                                    </div>
-                                    """,
-                                    unsafe_allow_html=True
+                                source_diff, generated_diff = build_word_diff(
+                                    str(source_text), str(gen_text)
                                 )
-                                st.caption("Legend: <span style='color: #ff5252; text-decoration: line-through;'>Removed words</span> | <span style='color: #69f0ae; font-weight: bold;'>Added words</span>", unsafe_allow_html=True)
+                                col_src, col_gen = st.columns(2)
+
+                                with col_src:
+                                    st.markdown("### 📄 Source Transcript")
+                                    st.markdown(
+                                        f"""
+                                        <div style="background-color: #000000; color: #ffffff; padding: 1.25rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; line-height: 1.6; border: 1px solid #333333; min-height: 250px; max-height: 500px; overflow-y: auto; white-space: pre-wrap;">{source_diff}</div>
+                                        """,
+                                        unsafe_allow_html=True
+                                    )
+
+                                with col_gen:
+                                    st.markdown("### 🤖 Generated Transcript")
+                                    st.markdown(
+                                        f"""
+                                        <div style="background-color: #000000; color: #ffffff; padding: 1.25rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; line-height: 1.6; border: 1px solid #333333; min-height: 250px; max-height: 500px; overflow-y: auto; white-space: pre-wrap;">{generated_diff}</div>
+                                        """,
+                                        unsafe_allow_html=True
+                                    )
+
+                                st.caption(
+                                    "Legend: Removed source words are red and struck "
+                                    "through; added generated words are green and underlined."
+                                )
                             else:
                                 st.info("Transcription text not available for diffing.")
         
