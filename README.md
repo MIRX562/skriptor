@@ -22,7 +22,12 @@ task db:migrate
 task web:dev
 ```
 
-Run the worker with `task worker:run`, start the full Docker stack with `task stack:up`, or build and push selected images with `task image:push -- --worker`. Worker and benchmark commands are also available in the root [Taskfile.yml](./Taskfile.yml).
+Run the worker with `task worker:run`, start the full Docker stack with
+`task stack:up`, or build and push all images with `task image:push`. To push a
+single image, use `task image:push:worker` (or `:web`, `:benchmark`, or
+`:dashboard`). Set `DOCKER_USER` and `TAG` to override the registry namespace
+and tag. Worker and benchmark commands are also available in the root
+[Taskfile.yml](./Taskfile.yml).
 
 ---
 
@@ -184,7 +189,7 @@ Only required for "Sign in with Google".
 
 ### Local (default): MinIO via Docker
 
-`docker-compose.yml` already starts MinIO and creates bucket. Use credentials matching your compose/env setup.
+`container/compose.yml` starts MinIO and creates the configured bucket with the local infrastructure stack.
 
 ### Production: AWS S3/MinIO/Garage
 
@@ -211,7 +216,7 @@ cp .example.env .env
 cp worker/.example.env worker/.env
 ```
 
-Then edit both files.
+Then edit both files. The container stack reads the root `.env`; `POSTGRES_PASSWORD` and `REDIS_PASSWORD` can be set there or use the local-only defaults in Compose.
 
 Minimum consistency checks:
 
@@ -222,7 +227,7 @@ Minimum consistency checks:
 ### A3) Start infrastructure only (db, redis, minio)
 
 ```bash
-docker compose up -d
+docker compose -f container/compose.yml up -d
 ```
 
 Services started by this file:
@@ -249,9 +254,9 @@ Web URL: <http://localhost:3000>
 ### A6) Start worker (new terminal)
 
 ```bash
-cd worker
-uv sync --index-strategy unsafe-best-match
-python3 -m worker.main
+cd worker/worker
+uv sync --locked
+uv run --locked python -m worker.main
 ```
 
 If you do **not** have GPU:
@@ -275,13 +280,18 @@ Fill all values, especially:
 - `WORKER_SHARED_SECRET`
 - `HUGGING_FACE_TOKEN`
 - `S3_*`
-- `DATABASE_URL`
-- `REDIS_URL`
+- `POSTGRES_PASSWORD`
+- `REDIS_PASSWORD`
+- `BETTER_AUTH_SECRET`
+
+The Compose app profile sets service-to-service database and Redis URLs
+internally. `DATABASE_URL` and `REDIS_URL` in `.env` are for applications run
+directly on the host.
 
 ### B2) Start full stack
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f container/compose.yml --profile app up -d --build
 ```
 
 ### B3) Open app
@@ -291,13 +301,13 @@ docker compose -f docker-compose.prod.yml up -d --build
 ### B4) Monitor logs
 
 ```bash
-docker compose -f docker-compose.prod.yml logs -f web
-docker compose -f docker-compose.prod.yml logs -f worker
+docker compose -f container/compose.yml --profile app logs -f web
+docker compose -f container/compose.yml --profile app logs -f worker
 ```
 
 ### GPU note
 
-`docker-compose.prod.yml` requests NVIDIA GPU for worker. Ensure NVIDIA runtime/toolkit is correctly installed on the host.
+The `app` profile requests an NVIDIA GPU for the worker. Ensure NVIDIA Container Toolkit is installed on the host. Model files are downloaded at runtime into a persistent named volume rather than baked into the image.
 
 ---
 
@@ -371,7 +381,13 @@ task benchmark:run
 task benchmark:dashboard
 ```
 
-Benchmark image is also available via `worker/Dockerfile.benchmark`.
+The optimized benchmark and dashboard images are defined in `container/`.
+Run a benchmark, then start its dashboard:
+
+```bash
+docker compose -f container/compose.yml --profile benchmark run --rm benchmark
+docker compose -f container/compose.yml --profile dashboard up --build dashboard
+```
 
 ---
 

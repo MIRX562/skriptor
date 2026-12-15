@@ -1,0 +1,16 @@
+# syntax=docker/dockerfile:1.7
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    BENCHMARK_RESULTS_DIR=/app/results
+WORKDIR /app/benchmark
+COPY container/dashboard-requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --disable-pip-version-check -r /tmp/requirements.txt \
+    && rm /tmp/requirements.txt \
+    && useradd --create-home --uid 10001 --shell /usr/sbin/nologin appuser \
+    && mkdir -p /app/results \
+    && chown appuser:appuser /app/results
+COPY --chown=appuser:appuser benchmark/dashboard.py benchmark/diff_utils.py ./
+USER appuser
+EXPOSE 8501
+CMD ["streamlit", "run", "dashboard.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.enableCORS", "false", "--server.enableXsrfProtection", "false"]

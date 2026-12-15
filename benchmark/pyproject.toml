@@ -20,4 +20,4 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-skriptor-worker = { path = "../worker", editable = true }
+skriptor-worker = { path = "../worker/worker", editable = true }

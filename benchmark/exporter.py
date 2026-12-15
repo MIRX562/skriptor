@@ -4,7 +4,9 @@ import pandas as pd
 from tabulate import tabulate
 
 def generate_report():
-    results_path = os.path.join(os.path.dirname(__file__), 'benchmark_results.json')
+    results_dir = os.getenv("BENCHMARK_RESULTS_DIR", os.path.dirname(__file__))
+    os.makedirs(results_dir, exist_ok=True)
+    results_path = os.path.join(results_dir, 'benchmark_results.json')
     if not os.path.exists(results_path):
         print("Error: benchmark_results.json not found.")
         return
@@ -58,17 +60,18 @@ def generate_report():
     report_md += "## Raw Data\n"
     report_md += "The full raw data is exported to `benchmarking_raw.xlsx` for further analysis.\n"
 
-    with open(os.path.join(os.path.dirname(__file__), 'benchmarking_report.md'), 'w') as f:
+    report_path = os.path.join(results_dir, 'benchmarking_report.md')
+    with open(report_path, 'w') as f:
         f.write(report_md)
 
     # Generate Excel Report
-    excel_path = os.path.join(os.path.dirname(__file__), 'benchmarking_raw.xlsx')
+    excel_path = os.path.join(results_dir, 'benchmarking_raw.xlsx')
     with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
         df.to_excel(writer, sheet_name='Raw Results', index=False)
         summary_model.to_excel(writer, sheet_name='Model Summary')
         summary_dataset.to_excel(writer, sheet_name='Dataset Summary')
 
-    print(f"Reports generated:\n- {os.path.join(os.path.dirname(__file__), 'benchmarking_report.md')}\n- {excel_path}")
+    print(f"Reports generated:\n- {report_path}\n- {excel_path}")
 
 if __name__ == "__main__":
     generate_report()

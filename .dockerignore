@@ -8,25 +8,38 @@ build
 # Project files
 .git
 .github
+.agents
+.kilo
 .docker
-.gitignore
-.dockerignore
-Dockerfile
-docker-compose.yml
-push_images.sh
-README.md
-*.log
-
-# Sub-projects (we build these separately)
-worker/
-docs/
-scratch/
-
-# Environments
+.next
+node_modules
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.cache
+.venv
+benchmark/.venv
+worker/worker/.venv
 .env
 .env.*
-!.env.example
-
-# OS files
+worker/.env
+worker/.env.*
+**/.env
+**/.env.*
+!.example.env
+audio_dataset
+benchmark/benchmark_results.json
+benchmark/results_*.json
+benchmark/*.tsv
+benchmark/benchmarking_report.md
+benchmark/benchmarking_raw.xlsx
+**/dist
+**/build
+*.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db

@@ -55,32 +55,32 @@ tasks:
   infra:up:
     desc: Start local Postgres, Redis, and MinIO
     cmds:
-      - docker compose up -d
+      - docker compose -f container/compose.yml up -d
 
   infra:down:
     desc: Stop local infrastructure
     cmds:
-      - docker compose down
+      - docker compose -f container/compose.yml stop db redis minio
 
   infra:logs:
     desc: Follow local infrastructure logs
     cmds:
-      - docker compose logs -f
+      - docker compose -f container/compose.yml logs -f db redis minio
 
   stack:up:
     desc: Build and start the full production-like Docker stack
     cmds:
-      - docker compose -f docker-compose.prod.yml up -d --build
+      - docker compose -f container/compose.yml --profile app up -d --build
 
   stack:down:
     desc: Stop the full production-like Docker stack
     cmds:
-      - docker compose -f docker-compose.prod.yml down
+      - docker compose -f container/compose.yml --profile app --profile benchmark --profile dashboard down
 
   stack:logs:
     desc: Follow logs for the full production-like Docker stack
     cmds:
-      - docker compose -f docker-compose.prod.yml logs -f
+      - docker compose -f container/compose.yml --profile app logs -f
 
   worker:install:
     desc: Install worker dependencies
@@ -102,49 +102,76 @@ tasks:
 
   benchmark:install:
     desc: Install benchmark dependencies in its own virtual environment
-    dir: worker/benchmark
+    dir: benchmark
     cmds:
       - uv sync --locked
 
   benchmark:run:
     desc: Run the transcription benchmark (pass benchmark arguments after --)
-    dir: worker/benchmark
+    dir: benchmark
     cmds:
       - uv run --locked python benchmark.py {{.CLI_ARGS}}
 
   benchmark:dashboard:
     desc: Start the benchmark dashboard
-    dir: worker/benchmark
+    dir: benchmark
     cmds:
       - uv run --locked streamlit run dashboard.py
 
   benchmark:export:
     desc: Export benchmark reports
-    dir: worker/benchmark
+    dir: benchmark
     cmds:
       - uv run --locked python exporter.py
 
   image:build:web:
     desc: Build the web Docker image locally
     cmds:
-      - docker build --network=host -f Dockerfile -t skriptor-web:local .
+      - docker build --network=host -f container/Dockerfile.web -t skriptor-web:local .
 
   image:build:worker:
     desc: Build the worker Docker image locally
     cmds:
-      - docker build --network=host -f worker/Dockerfile -t skriptor-worker:local worker/
+      - docker build --network=host -f container/Dockerfile.worker -t skriptor-worker:local .
 
   image:build:benchmark:
     desc: Build the benchmark Docker image locally
     cmds:
-      - docker build --network=host -f worker/Dockerfile.benchmark -t skriptor-benchmark:local worker/
+      - docker build --network=host -f container/Dockerfile.benchmark -t skriptor-benchmark:local .
 
   image:build:dashboard:
     desc: Build the benchmark dashboard Docker image locally
     cmds:
-      - docker build --network=host -f worker/Dockerfile.dashboard -t skriptor-benchmark-dashboard:local worker/
+      - docker build --network=host -f container/Dockerfile.dashboard -t skriptor-benchmark-dashboard:local .
 
   image:push:
-    desc: Build and push images (pass --web, --worker, --benchmark, --dashboard, or --all after --)
+    desc: Build and push all images (override DOCKER_USER and TAG as needed)
     cmds:
-      - ./push_images.sh {{.CLI_ARGS}}
+      - task: image:push:web
+      - task: image:push:worker
+      - task: image:push:benchmark
+      - task: image:push:dashboard
+
+  image:push:web:
+    desc: Build and push the web image
+    cmds:
+      - docker build --network=host -f container/Dockerfile.web -t "${DOCKER_USER:-mirxtreme}/skriptor-web:${TAG:-latest}" .
+      - docker push "${DOCKER_USER:-mirxtreme}/skriptor-web:${TAG:-latest}"
+
+  image:push:worker:
+    desc: Build and push the transcription worker image
+    cmds:
+      - docker build --network=host -f container/Dockerfile.worker -t "${DOCKER_USER:-mirxtreme}/skriptor-worker:${TAG:-latest}" .
+      - docker push "${DOCKER_USER:-mirxtreme}/skriptor-worker:${TAG:-latest}"
+
+  image:push:benchmark:
+    desc: Build and push the benchmark image
+    cmds:
+      - docker build --network=host -f container/Dockerfile.benchmark -t "${DOCKER_USER:-mirxtreme}/skriptor-benchmark:${TAG:-latest}" .
+      - docker push "${DOCKER_USER:-mirxtreme}/skriptor-benchmark:${TAG:-latest}"
+
+  image:push:dashboard:
+    desc: Build and push the benchmark dashboard image
+    cmds:
+      - docker build --network=host -f container/Dockerfile.dashboard -t "${DOCKER_USER:-mirxtreme}/skriptor-benchmark-dashboard:${TAG:-latest}" .
+      - docker push "${DOCKER_USER:-mirxtreme}/skriptor-benchmark-dashboard:${TAG:-latest}"

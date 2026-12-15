@@ -75,7 +75,7 @@ def load_benchmark_data(file_path):
     return df, device_info, dataset_stats
 
 # Scan for all result files
-results_dir = os.path.dirname(__file__)
+results_dir = os.getenv("BENCHMARK_RESULTS_DIR", os.path.dirname(__file__))
 result_files = sorted([f for f in os.listdir(results_dir) if f.endswith('.json') and (f.startswith('results_') or f == 'benchmark_results.json')], reverse=True)
 
 # Sidebar filters
@@ -433,7 +433,7 @@ with tab_comparison:
     st.subheader("🔎 Source vs. Generated Transcription")
     
     # Scan for available comparison TSV files
-    results_dir = os.path.dirname(__file__)
+    results_dir = os.getenv("BENCHMARK_RESULTS_DIR", os.path.dirname(__file__))
     tsv_files = sorted([f for f in os.listdir(results_dir) if f.endswith('.tsv') and f.startswith('benchmark-transcription-result')], reverse=True)
     
     if not tsv_files:

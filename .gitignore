@@ -26,6 +26,8 @@
 .DS_Store
 *.pem
 /worker/audio_dataset/
+/audio_dataset/
+
 
 # debug
 npm-debug.log*

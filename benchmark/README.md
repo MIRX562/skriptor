@@ -46,10 +46,14 @@ uv run --locked streamlit run dashboard.py
 
 ## Dataset Structure
 
-The script automatically discovers datasets in `worker/audio_dataset/`.
+The script automatically discovers datasets in the repository-level `audio_dataset/`.
 Each dataset folder should contain:
 - `.mp3` audio files.
 - A `.tsv` file with columns: `Audio file`, `Start`, `End`, `Text`.
+
+The `benchmark` Compose profile mounts `audio_dataset/` read-only and writes
+results to a named volume. The dashboard profile reads from that same volume,
+so neither datasets nor generated reports are copied into image layers.
 
 ## Key Metrics Evaluated
 - **WER (Word Error Rate)**: Measure of transcription accuracy at the word level.

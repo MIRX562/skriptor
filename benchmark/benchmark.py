@@ -17,8 +17,8 @@ from jiwer import cer, wer
 # Load environment variables
 load_dotenv()
 
-# Make the worker package importable both from the repository and the image.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Make the worker package importable from the repository and container image.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "worker"))
 
 from worker.config import config
 from worker.transcriber import Transcriber
@@ -27,6 +27,7 @@ MODELS = ["tiny", "cahya/whisper-tiny-id", "base", "small", "cahya/whisper-small
 DATASET_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "audio_dataset")
 )
+RESULTS_DIR = os.getenv("BENCHMARK_RESULTS_DIR", os.path.dirname(__file__))
 
 
 def get_gpu_memory():
@@ -449,17 +450,18 @@ def run_benchmark(limit=None, selected_models=None):
 
     # Also save as individual file for this run/device to allow comparison
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     device_name_slug = (
         device_info["gpu"].replace(" ", "_").lower()
         if device_info["gpu"] != "None"
         else "cpu"
     )
     individual_file = os.path.join(
-        os.path.dirname(__file__), f"results_{device_name_slug}_{timestamp_str}.json"
+        RESULTS_DIR, f"results_{device_name_slug}_{timestamp_str}.json"
     )
 
     # Update main results file (legacy support)
-    main_output_file = os.path.join(os.path.dirname(__file__), "benchmark_results.json")
+    main_output_file = os.path.join(RESULTS_DIR, "benchmark_results.json")
 
     with open(main_output_file, "w") as f:
         json.dump(output_data, f, indent=2)
@@ -469,13 +471,13 @@ def run_benchmark(limit=None, selected_models=None):
 
     # Save transcription comparison to TSV
     tsv_file = os.path.join(
-        os.path.dirname(__file__), "benchmark-transcription-result.tsv"
+        RESULTS_DIR, "benchmark-transcription-result.tsv"
     )
     pd.DataFrame(transcription_comparison).to_csv(tsv_file, sep="\t", index=False)
 
     # Save individual run TSV to allow environment comparison
     individual_tsv = os.path.join(
-        os.path.dirname(__file__),
+        RESULTS_DIR,
         f"benchmark-transcription-result-{device_name_slug}.tsv",
     )
     pd.DataFrame(transcription_comparison).to_csv(individual_tsv, sep="\t", index=False)
@@ -538,7 +540,7 @@ def upload_results_to_s3():
             ),
         )
 
-        benchmark_dir = os.path.dirname(__file__)
+        benchmark_dir = RESULTS_DIR
         files_to_upload = []
 
         # Look for the generated files in the benchmark directory
